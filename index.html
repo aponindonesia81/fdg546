@@ -1,0 +1,2005 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>USA.FOREX - Next-Gen Algorithmic Execution</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
+    
+    <!-- EmailJS SDK -->
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    <script type="text/javascript">
+        (function() {
+            emailjs.init("1d2xO2Zl2j8fipSly");
+        })();
+    </script>
+
+    <style>
+        * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background-color: #080c0e;
+            color: #d1d5db;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            overflow-x: hidden;
+        }
+
+        .neon-btn-primary {
+            background: linear-gradient(135deg, #00f2fe 0%, #4facfe 100%);
+            box-shadow: 0 0 15px rgba(0, 242, 254, 0.4);
+            transition: all 0.3s ease;
+        }
+        .neon-btn-primary:hover {
+            box-shadow: 0 0 25px rgba(0, 242, 254, 0.7);
+            transform: translateY(-2px);
+        }
+
+        .neon-btn-green {
+            background: linear-gradient(135deg, #00ff87 0%, #60efff 100%);
+            box-shadow: 0 0 15px rgba(0, 255, 135, 0.35);
+            transition: all 0.3s ease;
+        }
+        .neon-btn-green:hover {
+            box-shadow: 0 0 25px rgba(0, 255, 135, 0.65);
+            transform: translateY(-2px);
+        }
+
+        .glass-card {
+            background: rgba(13, 19, 23, 0.85);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(0, 255, 135, 0.12);
+        }
+
+        .glass-card-glow {
+            background: rgba(13, 23, 21, 0.9);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(0, 255, 135, 0.25);
+            box-shadow: 0 0 25px rgba(0, 255, 135, 0.05);
+        }
+
+        .text-gradient {
+            background: linear-gradient(135deg, #00ff87 0%, #60efff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        #liveCandleCanvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        ::-webkit-scrollbar {
+            width: 4px;
+            height: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #080c0e;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1f2937;
+            border-radius: 4px;
+        }
+
+        /* Modal & Overlap Fixes */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); justify-content: center; align-items: center; z-index: 2000; padding: 10px; }
+        #tradeResultModal { z-index: 2500; } /* Ensures Trade WIN popup stays on top */
+        #customAlertModal { z-index: 3000; } /* Broadcast & Alerts on topest layer */
+
+        .modal-content { background: #151a23; width: 100%; max-width: 480px; padding: 20px; border-radius: 12px; border: 1px solid #2a3447; display: flex; flex-direction: column; gap: 12px; max-height: 90vh; overflow-y: auto; box-shadow: 0 10px 30px rgba(0,0,0,0.9); }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #232a36; padding-bottom: 10px; }
+        .modal-header h3 { font-size: 16px; font-weight: bold; color: #ffffff; }
+        .close-btn { cursor: pointer; color: #8899a6; font-size: 20px; font-weight: bold; }
+
+        .form-group { display: flex; flex-direction: column; gap: 4px; }
+        .form-group label { font-size: 10px; color: #a0aec0; font-weight: bold; text-transform: uppercase; }
+        .form-group select, .form-group input { background: #0b0e14; border: 1px solid #2a3447; color: #fff; padding: 10px; border-radius: 6px; outline: none; font-size: 13px; font-weight: 600; width: 100%; }
+        
+        .error-input { border-color: #ef4444 !important; box-shadow: 0 0 8px rgba(239, 68, 68, 0.4); }
+        .error-text { color: #ef4444; font-size: 10px; font-weight: bold; display: none; margin-top: 2px; }
+
+        .payment-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 5px; }
+        .payment-card { background: #1c2330; border: 1px solid #2a3447; padding: 12px; border-radius: 8px; cursor: pointer; display: flex; flex-direction: column; gap: 4px; transition: 0.2s; }
+        .payment-card:hover { border-color: #00ff87; background: #232a36; }
+        .payment-card b { font-size: 13px; color: #fff; display: flex; align-items: center; justify-content: space-between; }
+        .payment-card span { font-size: 11px; color: #8899a6; }
+
+        .auth-tabs { display: flex; gap: 8px; margin-bottom: 4px; }
+        .auth-tab-btn { flex: 1; background: #1c2330; border: 1px solid #2a3447; color: #8899a6; padding: 10px; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 13px; text-align: center; }
+        .auth-tab-btn.active { background: #00ff87; color: #000; border: none; }
+
+        /* Full Skin Mode Styles */
+        body.full-skin-active header,
+        body.full-skin-active .sidebar-panel,
+        body.full-skin-active #tradeActionButtonsRow {
+            display: none !important;
+        }
+        body.full-skin-active #tradingDashboardView {
+            height: 100vh;
+            height: 100dvh;
+        }
+        body.full-skin-active .dashboard-container-main {
+            height: 100vh !important;
+            height: 100dvh !important;
+        }
+        body.full-skin-active .chart-viewport-area {
+            height: 100% !important;
+            flex: 1 !important;
+        }
+
+        /* Responsive Device Layout Adjustments */
+        @media (max-width: 1024px) {
+            .dashboard-container-main {
+                flex-direction: column-reverse !important;
+            }
+            .sidebar-panel {
+                width: 100% !important;
+                max-height: 200px !important;
+                border-left: none !important;
+                border-bottom: 1px solid #232a36 !important;
+            }
+        }
+
+        @media (max-width: 768px) {
+            #tradingDashboardView {
+                height: 100vh;
+                height: 100dvh;
+                overflow: hidden;
+            }
+            .dashboard-container-main {
+                flex-direction: column-reverse !important;
+                height: calc(100dvh - 48px) !important;
+                overflow: hidden !important;
+            }
+            .sidebar-panel {
+                width: 100% !important;
+                max-height: 160px !important;
+                min-height: 140px !important;
+                padding: 8px 10px !important;
+                border-left: none !important;
+                border-bottom: 1px solid #232a36 !important;
+                flex-shrink: 0 !important;
+                overflow-y: auto !important;
+                display: grid !important;
+                grid-template-columns: 1fr 1fr 1fr;
+                gap: 6px !important;
+                align-items: center;
+            }
+            .sidebar-panel > div:nth-child(1) { grid-column: span 1; }
+            .sidebar-panel > div:nth-child(2) { grid-column: span 2; }
+            .sidebar-panel > div:nth-child(3) { grid-column: span 1; }
+            .sidebar-panel > div:nth-child(4) { grid-column: span 2; }
+            .sidebar-panel > div:nth-child(5) { grid-column: span 3; }
+            
+            .chart-viewport-area {
+                flex: 1 !important;
+                min-height: 0 !important;
+                height: auto !important;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-emerald-500 selection:text-black">
+
+    <!-- Landing / Home Page View -->
+    <div id="homePageView">
+        <header class="sticky top-0 z-50 bg-[#080c0e]/90 backdrop-blur-md border-b border-gray-800/80">
+            <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between">
+                <div class="flex items-center space-x-3 cursor-pointer">
+                    <div class="p-2 bg-emerald-500/10 rounded-lg border border-emerald-500/30">
+                        <i class="fa-solid fa-chart-line text-emerald-400 text-lg sm:text-xl"></i>
+                    </div>
+                    <span class="text-lg sm:text-xl font-extrabold tracking-wider text-white">USA <span class="text-emerald-400">FOREX</span></span>
+                </div>
+
+                <nav class="hidden md:flex space-x-8 text-sm font-semibold text-gray-400">
+                    <a href="#" class="text-emerald-400 border-b-2 border-emerald-400 pb-1">Home</a>
+                    <a href="#markets" class="hover:text-emerald-400 transition">Markets</a>
+                    <a href="#algorithms" class="hover:text-emerald-400 transition">Algorithms</a>
+                    <a href="#analytics" class="hover:text-emerald-400 transition">Analytics</a>
+                </nav>
+
+                <div class="flex items-center space-x-3">
+                    <button onclick="openAuthModal('login')" class="text-xs sm:text-sm font-semibold text-gray-300 hover:text-white transition px-2 py-1">Login</button>
+                    <button onclick="openAuthModal('register')" class="neon-btn-primary px-4 py-2 sm:px-5 sm:py-2.5 rounded-lg text-black font-bold text-xs sm:text-sm">Join Us</button>
+                </div>
+            </div>
+        </header>
+
+        <main class="max-w-[1600px] mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-8 space-y-6 sm:space-y-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <div class="lg:col-span-5 space-y-6">
+                    <div class="glass-card-glow p-6 sm:p-8 rounded-2xl relative overflow-hidden">
+                        <div class="absolute -right-10 -bottom-10 w-40 h-40 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
+                        
+                        <h1 class="text-2xl sm:text-4xl font-extrabold text-white leading-tight">
+                            Next-Gen US <br>
+                            <span class="text-gradient">Algorithmic Execution</span>
+                        </h1>
+
+                        <p class="text-gray-400 text-xs sm:text-base leading-relaxed mt-4">
+                            Access institutional-grade market liquidity, ultra-low latency execution, and high-precision algorithmic trading engines built for mobile and desktop.
+                        </p>
+
+                        <div class="pt-6">
+                            <button onclick="openAuthModal('register')" class="neon-btn-green w-full sm:w-auto inline-flex items-center justify-center px-8 py-3.5 rounded-xl text-black font-bold text-sm sm:text-base">
+                                Start Live Trading
+                                <i class="fa-solid fa-arrow-right ml-2 text-sm"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-3 sm:gap-4">
+                        <div class="glass-card p-3 sm:p-4 rounded-xl border-l-2 border-emerald-400">
+                            <span class="text-[10px] sm:text-xs text-gray-500 block">System Latency</span>
+                            <span class="text-sm sm:text-lg font-mono font-bold text-emerald-400">&lt;0.8ms</span>
+                        </div>
+                        <div class="glass-card p-3 sm:p-4 rounded-xl border-l-2 border-cyan-400">
+                            <span class="text-[10px] sm:text-xs text-gray-500 block">24h Volume</span>
+                            <span class="text-sm sm:text-lg font-mono font-bold text-white">$4.82B</span>
+                        </div>
+                        <div class="glass-card p-3 sm:p-4 rounded-xl border-l-2 border-blue-500">
+                            <span class="text-[10px] sm:text-xs text-gray-500 block">Avg. Win Rate</span>
+                            <span class="text-sm sm:text-lg font-mono font-bold text-white">78.4%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-7">
+                    <div class="glass-card rounded-2xl p-4 sm:p-5 relative border border-gray-800">
+                        <div class="flex flex-wrap justify-between items-center gap-2 mb-4 pb-3 border-b border-gray-800">
+                            <div class="flex items-center space-x-2 sm:space-x-3">
+                                <span class="text-base sm:text-lg font-bold text-white tracking-wide">BTC/USD</span>
+                                <span class="bg-emerald-500/20 text-emerald-400 text-[10px] sm:text-xs px-2 sm:px-2.5 py-0.5 sm:py-1 rounded font-mono font-bold">+3.82%</span>
+                            </div>
+                            <div class="flex items-center space-x-4">
+                                <div class="text-right">
+                                    <span class="text-[10px] sm:text-xs text-gray-400 block">Live Price</span>
+                                    <span id="livePriceDisplay" class="text-xl sm:text-2xl font-mono font-extrabold text-emerald-400">$64,396.90 ▲</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="w-full h-[280px] sm:h-[320px] relative">
+                            <canvas id="liveCandleCanvas"></canvas>
+                        </div>
+
+                        <div class="flex justify-between items-center mt-3 text-[10px] sm:text-xs text-gray-500 font-mono">
+                            <span>Status: <span class="text-emerald-400">● LIVE FEED</span></span>
+                            <span>Timeframe: 1m</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+                <div class="glass-card p-4 sm:p-5 rounded-2xl">
+                    <h3 class="text-xs sm:text-sm font-bold text-gray-300 mb-3 sm:mb-4 flex justify-between items-center">
+                        <span>Live Market Depth</span>
+                        <i class="fa-solid fa-bars-staggered text-emerald-400 text-xs"></i>
+                    </h3>
+                    <div class="space-y-1.5 sm:space-y-2 text-[11px] sm:text-xs font-mono">
+                        <div class="flex justify-between text-gray-500 border-b border-gray-800 pb-1">
+                            <span>Price</span><span>Size</span><span>Total</span>
+                        </div>
+                        <div class="flex justify-between text-red-400 bg-red-500/5 px-1 py-0.5 rounded">
+                            <span>64,402.10</span><span>0.42</span><span>27,048</span>
+                        </div>
+                        <div class="flex justify-between text-red-400 bg-red-500/5 px-1 py-0.5 rounded">
+                            <span>64,399.50</span><span>1.15</span><span>74,059</span>
+                        </div>
+                        <div class="flex justify-between text-emerald-400 font-bold bg-emerald-500/10 rounded my-1 text-[10px]">
+                            Spread 0.50 USD
+                        </div>
+                        <div class="flex justify-between text-emerald-400 bg-emerald-500/5 px-1 py-0.5 rounded">
+                            <span>64,396.90</span><span>2.05</span><span>132,013</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-card p-4 sm:p-5 rounded-2xl">
+                    <h3 class="text-xs sm:text-sm font-bold text-gray-300 mb-3 sm:mb-4 flex justify-between items-center">
+                        <span>Watchlist</span>
+                        <span class="text-[11px] text-emerald-400 cursor-pointer">More ▾</span>
+                    </h3>
+                    <div class="space-y-2.5 sm:space-y-3 text-xs">
+                        <div class="flex justify-between items-center p-2 rounded-lg bg-gray-800/40">
+                            <div class="flex items-center space-x-2">
+                                <i class="fa-brands fa-bitcoin text-amber-500 text-base sm:text-lg"></i>
+                                <div>
+                                    <span class="font-bold text-white block text-xs">BTC/USD</span>
+                                    <span class="text-gray-500 text-[10px]">Bitcoin</span>
+                                </div>
+                            </div>
+                            <div class="text-right font-mono">
+                                <span class="text-white block font-bold text-xs">$64,396.90</span>
+                                <span class="text-emerald-400 text-[11px]">+4.28%</span>
+                            </div>
+                        </div>
+                        <div class="flex justify-between items-center p-2 rounded-lg bg-gray-800/40">
+                            <div class="flex items-center space-x-2">
+                                <i class="fa-brands fa-ethereum text-indigo-400 text-base sm:text-lg"></i>
+                                <div>
+                                    <span class="font-bold text-white block text-xs">ETH/USD</span>
+                                    <span class="text-gray-500 text-[10px]">Ethereum</span>
+                                </div>
+                            </div>
+                            <div class="text-right font-mono">
+                                <span class="text-white block font-bold text-xs">$3,480.20</span>
+                                <span class="text-emerald-400 text-[11px]">+2.15%</span>
+                            </div>
+                        </div>
+                        <div class="flex justify-between items-center p-2 rounded-lg bg-gray-800/40">
+                            <div class="flex items-center space-x-2">
+                                <i class="fa-solid fa-chart-pie text-cyan-400 text-base sm:text-lg"></i>
+                                <div>
+                                    <span class="font-bold text-white block text-xs">SPY</span>
+                                    <span class="text-gray-500 text-[10px]">S&P 500 ETF</span>
+                                </div>
+                            </div>
+                            <div class="text-right font-mono">
+                                <span class="text-white block font-bold text-xs">$552.10</span>
+                                <span class="text-red-400 text-[11px]">-0.45%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-card p-4 sm:p-5 rounded-2xl">
+                    <h3 class="text-xs sm:text-sm font-bold text-gray-300 mb-3 sm:mb-4">Algorithmic Performance</h3>
+                    <div class="grid grid-cols-2 gap-2 sm:gap-3 mb-3 sm:mb-4">
+                        <div class="bg-gray-800/40 p-2.5 sm:p-3 rounded-lg text-center">
+                            <span class="text-[10px] text-gray-400 block">Forex Margin</span>
+                            <span class="text-sm sm:text-base font-bold font-mono text-emerald-400">$60.50</span>
+                        </div>
+                        <div class="bg-gray-800/40 p-2.5 sm:p-3 rounded-lg text-center">
+                            <span class="text-[10px] text-gray-400 block">Net Returns</span>
+                            <span class="text-sm sm:text-base font-bold font-mono text-emerald-400">21.33% ▲</span>
+                        </div>
+                    </div>
+                    <div class="space-y-1.5 text-[11px] font-mono text-gray-400">
+                        <div class="flex justify-between"><span>Execution Speed:</span><span class="text-white">0.42 ms</span></div>
+                        <div class="flex justify-between"><span>Net Arbitrage:</span><span class="text-emerald-400">+3.38%</span></div>
+                    </div>
+                </div>
+
+                <div class="glass-card p-4 sm:p-5 rounded-2xl">
+                    <h3 class="text-xs sm:text-sm font-bold text-gray-300 mb-3 sm:mb-4">Key Indicators</h3>
+                    <div class="space-y-2.5 sm:space-y-3 text-xs">
+                        <div>
+                            <div class="flex justify-between text-gray-400 mb-1">
+                                <span>Moving Average (200)</span>
+                                <span class="text-emerald-400 font-mono">98.52%</span>
+                            </div>
+                            <div class="w-full bg-gray-800 h-1.5 rounded-full overflow-hidden">
+                                <div class="bg-emerald-400 h-full rounded-full" style="width: 98.52%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-gray-400 mb-1">
+                                <span>RSI Index (14)</span>
+                                <span class="text-cyan-400 font-mono">62.40</span>
+                            </div>
+                            <div class="w-full bg-gray-800 h-1.5 rounded-full overflow-hidden">
+                                <div class="bg-cyan-400 h-full rounded-full" style="width: 62.4%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-gray-400 mb-1">
+                                <span>Market Volume</span>
+                                <span class="text-purple-400 font-mono">12.8K BTC</span>
+                            </div>
+                            <div class="w-full bg-gray-800 h-1.5 rounded-full overflow-hidden">
+                                <div class="bg-purple-400 h-full rounded-full" style="width: 75%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Trading Dashboard View -->
+    <div id="tradingDashboardView" style="display: none; height: 100vh; height: 100dvh; flex-direction: column;">
+        
+        <!-- Fixed Layout Header -->
+        <header style="background-color: #151a23; padding: 6px 14px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #232a36; height: 48px; flex-shrink: 0; z-index: 20;">
+            <div style="font-size: 14px; font-weight: bold; color: #00ff87; display: flex; align-items: center; gap: 4px; white-space: nowrap;">⚡ Usa Forex</div>
+            
+            <div style="display: flex; gap: 8px; align-items: center;">
+                <button id="accountSwitcherBtn" style="background: #1c2330; border: 1px solid #00ff87; color: #00ff87; padding: 5px 10px; border-radius: 5px; cursor: pointer; font-size: 11px; font-weight: bold;" onclick="toggleAccountMode()">Demo Mode</button>
+                
+                <button style="position: relative; background: #1c2330; border: 1px solid #2a3447; color: #fff; padding: 5px 9px; border-radius: 5px; cursor: pointer; font-size: 12px;" onclick="openModal('notificationModal')">
+                    🔔 <span style="position: absolute; top: -4px; right: -4px; background: #ff5252; color: #fff; font-size: 8px; font-weight: bold; padding: 1px 4px; border-radius: 8px;" id="notifBadge">0</span>
+                </button>
+                
+                <button style="background: #00ff87; color: #000; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer; font-size: 11px; font-weight: bold;" onclick="openModal('depositModal')">📥 Deposit</button>
+                
+                <div style="position: relative;">
+                    <button id="hamburgerMenuBtn" onclick="toggleHamburgerMenu(event)" style="background: #1c2330; border: 1px solid #2a3447; color: #00ff87; padding: 5px 10px; border-radius: 5px; cursor: pointer; font-size: 14px; font-weight: bold;">☰</button>
+                    
+                    <div id="hamburgerDropdown" style="display: none; position: absolute; right: 0; top: 38px; background: #151a23; border: 1px solid #2a3447; border-radius: 8px; width: 190px; box-shadow: 0 10px 25px rgba(0,0,0,0.8); z-index: 150; flex-direction: column; overflow: hidden;">
+                        <button style="background: transparent; border: none; color: #fff; padding: 10px 14px; text-align: left; cursor: pointer; font-size: 12px; font-weight: 600; border-bottom: 1px solid #232a36; display: flex; align-items: center; gap: 8px;" onclick="toggleFullSkin(); closeHamburgerMenu();" id="fullSkinNavBtn">🔲 Full Skin</button>
+                        <button style="background: transparent; border: none; color: #fff; padding: 10px 14px; text-align: left; cursor: pointer; font-size: 12px; font-weight: 600; border-bottom: 1px solid #232a36; display: flex; align-items: center; gap: 8px;" onclick="openModal('profileModal'); closeHamburgerMenu();">👤 Profile Overview</button>
+                        <button style="background: transparent; border: none; color: #fff; padding: 10px 14px; text-align: left; cursor: pointer; font-size: 12px; font-weight: 600; border-bottom: 1px solid #232a36; display: flex; align-items: center; gap: 8px;" onclick="openModal('referralModal'); closeHamburgerMenu();">🎁 Invite Friends & Earn</button>
+                        <button style="background: transparent; border: none; color: #fff; padding: 10px 14px; text-align: left; cursor: pointer; font-size: 12px; font-weight: 600; border-bottom: 1px solid #232a36; display: flex; align-items: center; gap: 8px;" onclick="openModal('withdrawModal'); closeHamburgerMenu();">📤 Withdraw Funds</button>
+                        <button style="background: transparent; border: none; color: #fff; padding: 10px 14px; text-align: left; cursor: pointer; font-size: 12px; font-weight: 600; border-bottom: 1px solid #232a36; display: flex; align-items: center; gap: 8px;" onclick="openModal('supportModal'); closeHamburgerMenu();">💬 Live Chat Support</button>
+                        <button style="background: transparent; border: none; color: #fff; padding: 10px 14px; text-align: left; cursor: pointer; font-size: 12px; font-weight: 600; border-bottom: 1px solid #232a36; display: flex; align-items: center; gap: 8px;" onclick="openModal('tradeHistoryModal'); closeHamburgerMenu();">📊 Trade History</button>
+                        <button style="background: transparent; border: none; color: #fff; padding: 10px 14px; text-align: left; cursor: pointer; font-size: 12px; font-weight: 600; border-bottom: 1px solid #232a36; display: flex; align-items: center; gap: 8px;" onclick="openModal('transactionHistoryModal'); closeHamburgerMenu();">💳 Transaction History</button>
+                        <button style="background: transparent; border: none; color: #fff; padding: 10px 14px; text-align: left; cursor: pointer; font-size: 12px; font-weight: 600; border-bottom: 1px solid #232a36; display: flex; align-items: center; gap: 8px;" onclick="openModal('securityModal'); closeHamburgerMenu();">🔒 Security & 2FA</button>
+                        <button style="background: transparent; border: none; color: #ff5252; padding: 10px 14px; text-align: left; cursor: pointer; font-size: 12px; font-weight: bold; display: flex; align-items: center; gap: 8px;" onclick="userLogout()">🚪 Logout</button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div style="display: flex; flex: 1; height: calc(100vh - 48px); height: calc(100dvh - 48px); overflow: hidden; flex-direction: row;" class="dashboard-container-main">
+            <div class="chart-viewport-area" style="flex: 1; background-color: #0b0e14; position: relative; height: 100%; width: 100%; display: flex; flex-direction: column;">
+                <button id="exitFullSkinBtn" style="display: none; position: absolute; top: 15px; left: 15px; background: rgba(28, 35, 48, 0.9); border: 1px solid #00ff87; color: #00ff87; padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: bold; cursor: pointer; z-index: 105; box-shadow: 0 0 10px rgba(0,255,135,0.4);" onclick="toggleFullSkin()">❌ Exit Full Skin</button>
+
+                <div style="position: absolute; top: 10px; right: 10px; background: rgba(21, 26, 35, 0.92); border: 1px solid #00ff87; border-radius: 6px; padding: 8px 12px; display: none; flex-direction: column; gap: 2px; z-index: 100; min-width: 130px;" id="activeTradeOverlay">
+                    <div style="font-size: 9px; color: #8899a6; font-weight: bold;" id="tradeTypeTitle">ACTIVE TRADE</div>
+                    <div style="font-size: 15px; font-weight: bold; color: #fff;" id="tradeTimerDisplay">00:00</div>
+                    <div style="font-size: 9px; color: #00ff87; font-weight: bold;" id="tradeProfitDisplay">Est. Return: +$0.00</div>
+                </div>
+                
+                <div style="flex: 1; position: relative; width: 100%; min-height: 200px;" id="chartContainerWrapper">
+                    <iframe id="tvChartFrame" src="https://s.tradingview.com/widgetembed/?frameElementId=tradingview_1&symbol=FX%3AEURUSD&interval=1&hidesidetoolbar=0&symboledit=1&theme=dark&style=1" style="width: 100%; height: 100%; border: none;"></iframe>
+                </div>
+
+                <div style="background: #151a23; border-top: 1px solid #232a36; padding: 10px 14px; display: flex; gap: 10px; flex-shrink: 0; z-index: 15;" id="tradeActionButtonsRow">
+                    <button style="flex:1; border: none; padding: 12px 10px; border-radius: 6px; font-weight: bold; font-size: 14px; cursor: pointer; background: #00ff87; color: #000; box-shadow: 0 0 12px rgba(0,255,135,0.3);" onclick="executeTrade('CALL')">CALL ▲</button>
+                    <button style="flex:1; border: none; padding: 12px 10px; border-radius: 6px; font-weight: bold; font-size: 14px; cursor: pointer; background: #ff5252; color: #fff; box-shadow: 0 0 12px rgba(255,82,82,0.3);" onclick="executeTrade('PUT')">PUT ▼</button>
+                </div>
+            </div>
+
+            <div style="width: 280px; background-color: #151a23; padding: 12px; border-left: 1px solid #232a36; display: flex; flex-direction: column; gap: 10px; flex-shrink: 0; z-index: 10; overflow-y: auto;" class="sidebar-panel" id="sidebarPanelContainer">
+                <div style="background-color: #1c2330; padding: 8px 10px; border-radius: 6px; border: 1px solid #2a3447;">
+                    <h3 style="font-size: 9px; color: #8899a6; text-transform: uppercase; font-weight: bold;" id="balanceTitleLabel">BALANCE (DEMO)</h3>
+                    <p style="font-size: 18px; font-weight: bold; color: #00ff87; margin-top: 2px;" id="userBalance">$10,000.00</p>
+                </div>
+
+                <div class="form-group">
+                    <label>Asset Pair (100+ Live Assets)</label>
+                    <select id="marketPair" onchange="changeChartPair()">
+                        <optgroup label="Forex Major & Minor">
+                            <option value="FX:EURUSD">EUR / USD (Forex)</option>
+                            <option value="FX:GBPUSD">GBP / USD (Forex)</option>
+                            <option value="FX:USDJPY">USD / JPY (Forex)</option>
+                            <option value="FX:AUDUSD">AUD / USD (Forex)</option>
+                            <option value="FX:USDCAD">USD / CAD (Forex)</option>
+                            <option value="FX:USDCHF">USD / CHF (Forex)</option>
+                            <option value="FX:NZDUSD">NZD / USD (Forex)</option>
+                            <option value="FX:EURGBP">EUR / GBP (Forex)</option>
+                            <option value="FX:EURJPY">EUR / JPY (Forex)</option>
+                            <option value="FX:GBPJPY">GBP / JPY (Forex)</option>
+                            <option value="FX:AUDJPY">AUD / JPY (Forex)</option>
+                            <option value="FX:EURAUD">EUR / AUD (Forex)</option>
+                            <option value="FX:GBPAUD">GBP / AUD (Forex)</option>
+                            <option value="FX:AUDCAD">AUD / CAD (Forex)</option>
+                            <option value="FX:EURNZD">EUR / NZD (Forex)</option>
+                            <option value="FX:CADJPY">CAD / JPY (Forex)</option>
+                            <option value="FX:CHFJPY">CHF / JPY (Forex)</option>
+                            <option value="FX:NZDJPY">NZD / JPY (Forex)</option>
+                            <option value="FX:AUDNZD">AUD / NZD (Forex)</option>
+                        </optgroup>
+                        <optgroup label="Cryptocurrencies">
+                            <option value="BINANCE:BTCUSDT">BTC / USDT (Crypto)</option>
+                            <option value="BINANCE:ETHUSDT">ETH / USDT (Crypto)</option>
+                            <option value="BINANCE:SOLUSDT">SOL / USDT (Crypto)</option>
+                            <option value="BINANCE:BNBUSDT">BNB / USDT (Crypto)</option>
+                            <option value="BINANCE:XRPUSDT">XRP / USDT (Crypto)</option>
+                            <option value="BINANCE:ADAUSDT">ADA / USDT (Crypto)</option>
+                            <option value="BINANCE:DOGEUSDT">DOGE / USDT (Crypto)</option>
+                            <option value="BINANCE:AVAXUSDT">AVAX / USDT (Crypto)</option>
+                            <option value="BINANCE:LINKUSDT">LINK / USDT (Crypto)</option>
+                            <option value="BINANCE:DOTUSDT">DOT / USDT (Crypto)</option>
+                            <option value="BINANCE:MATICUSDT">MATIC / USDT (Crypto)</option>
+                            <option value="BINANCE:LTCUSDT">LTC / USDT (Crypto)</option>
+                            <option value="BINANCE:SHIBUSDT">SHIB / USDT (Crypto)</option>
+                            <option value="BINANCE:UNIUSDT">UNI / USDT (Crypto)</option>
+                            <option value="BINANCE:ATOMUSDT">ATOM / USDT (Crypto)</option>
+                            <option value="BINANCE:NEARUSDT">NEAR / USDT (Crypto)</option>
+                            <option value="BINANCE:APTUSDT">APT / USDT (Crypto)</option>
+                            <option value="BINANCE:FTMUSDT">FTM / USDT (Crypto)</option>
+                            <option value="BINANCE:ICPUSDT">ICP / USDT (Crypto)</option>
+                            <option value="BINANCE:ETCUSDT">ETC / USDT (Crypto)</option>
+                            <option value="BINANCE:XLMUSDT">XLM / USDT (Crypto)</option>
+                            <option value="BINANCE:BCHUSDT">BCH / USDT (Crypto)</option>
+                            <option value="BINANCE:ALGOUSDT">ALGO / USDT (Crypto)</option>
+                            <option value="BINANCE:VETUSDT">VET / USDT (Crypto)</option>
+                            <option value="BINANCE:FILUSDT">FIL / USDT (Crypto)</option>
+                        </optgroup>
+                        <optgroup label="Commodities & Indices">
+                            <option value="OANDA:XAUUSD">GOLD / USD (Commodity)</option>
+                            <option value="OANDA:XAGUSD">SILVER / USD (Commodity)</option>
+                            <option value="TVC:USOIL">CRUDE OIL (Commodity)</option>
+                            <option value="TVC:UKOIL">BRENT OIL (Commodity)</option>
+                            <option value="OANDA:XPTUSD">PLATINUM / USD (Commodity)</option>
+                            <option value="CAPITALCOM:NATGAS">NATURAL GAS (Commodity)</option>
+                            <option value="BLACKBULL:US30">US 30 (Index)</option>
+                            <option value="FOREXCOM:SPX500">S&P 500 (Index)</option>
+                            <option value="FOREXCOM:NSXUSD">NASDAQ 100 (Index)</option>
+                            <option value="CAPITALCOM:UK100">FTSE 100 (Index)</option>
+                            <option value="TVC:NI225">NIKKEI 225 (Index)</option>
+                            <option value="XETR:DAX">DAX 40 (Index)</option>
+                        </optgroup>
+                        <optgroup label="Global Stocks">
+                            <option value="NASDAQ:AAPL">Apple Inc (AAPL)</option>
+                            <option value="NASDAQ:TSLA">Tesla Inc (TSLA)</option>
+                            <option value="NASDAQ:NVDA">NVIDIA Corp (NVDA)</option>
+                            <option value="NASDAQ:MSFT">Microsoft Corp (MSFT)</option>
+                            <option value="NASDAQ:AMZN">Amazon.com Inc (AMZN)</option>
+                            <option value="NASDAQ:GOOGL">Forexbet Inc (GOOGL)</option>
+                            <option value="NASDAQ:META">Meta Platforms (META)</option>
+                            <option value="NASDAQ:NFLX">Netflix Inc (NFLX)</option>
+                            <option value="NYSE:JPM">JPMorgan Chase (JPM)</option>
+                            <option value="NYSE:KO">Coca-Cola Co (KO)</option>
+                            <option value="NYSE:DIS">Walt Disney Co (DIS)</option>
+                            <option value="NASDAQ:AMD">Advanced Micro Devices (AMD)</option>
+                            <option value="NASDAQ:INTC">Intel Corp (INTC)</option>
+                            <option value="NASDAQ:PYPL">PayPal Holdings (PYPL)</option>
+                            <option value="NASDAQ:PEP">PepsiCo Inc (PEP)</option>
+                            <option value="NASDAQ:CSCO">Cisco Systems (CSCO)</option>
+                            <option value="NYSE:BA">Boeing Co (BA)</option>
+                            <option value="NYSE:NKE">NIKE Inc (NKE)</option>
+                            <option value="NYSE:WMT">Walmart Inc (WMT)</option>
+                            <option value="NYSE:V">Visa Inc (V)</option>
+                            <option value="NYSE:MA">Mastercard Inc (MA)</option>
+                            <option value="NYSE:PFE">Pfizer Inc (PFE)</option>
+                            <option value="NYSE:XOM">Exxon Mobil Corp (XOM)</option>
+                            <option value="NYSE:CVX">Chevron Corp (CVX)</option>
+                            <option value="NASDAQ:SBUX">Starbucks Corp (SBUX)</option>
+                            <option value="NASDAQ:QCOM">Qualcomm Inc (QCOM)</option>
+                            <option value="NASDAQ:ABNB">Airbnb Inc (ABNB)</option>
+                            <option value="NASDAQ:UBER">Uber Technologies (UBER)</option>
+                            <option value="NASDAQ:COIN">Coinbase Global (COIN)</option>
+                            <option value="NASDAQ:HOOD">Robinhood Markets (HOOD)</option>
+                            <option value="NASDAQ:PDD">PDD Holdings (PDD)</option>
+                            <option value="NASDAQ:BABA">Alibaba Group (BABA)</option>
+                            <option value="NYSE:IBM">IBM (IBM)</option>
+                            <option value="NYSE:CAT">Caterpillar Inc (CAT)</option>
+                            <option value="NYSE:GE">General Electric (GE)</option>
+                            <option value="NYSE:MCD">McDonald's Corp (MCD)</option>
+                            <option value="NASDAQ:ZM">Zoom Video (ZM)</option>
+                            <option value="NASDAQ:SHOP">Shopify Inc (SHOP)</option>
+                            <option value="NASDAQ:SNOW">Snowflake Inc (SNOW)</option>
+                            <option value="NASDAQ:PLTR">Palantir Technologies (PLTR)</option>
+                            <option value="NASDAQ:ROKU">Roku Inc (ROKU)</option>
+                            <option value="NASDAQ:SQ">Block Inc (SQ)</option>
+                            <option value="NASDAQ:RIVN">Rivian Automotive (RIVN)</option>
+                            <option value="NASDAQ:LCID">Lucid Group (LCID)</option>
+                            <option value="NASDAQ:NIO">NIO Inc (NIO)</option>
+                            <option value="NASDAQ:ARM">Arm Holdings (ARM)</option>
+                            <option value="NASDAQ:SMCI">Super Micro Computer (SMCI)</option>
+                            <option value="NASDAQ:MU">Micron Technology (MU)</option>
+                            <option value="NASDAQ:AMAT">Applied Materials (AMAT)</option>
+                        </optgroup>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Amount ($)</label>
+                    <input type="number" id="investAmount" value="1" min="1">
+                </div>
+
+                <div class="form-group">
+                    <label>Trade Time / Duration</label>
+                    <select id="tradeTimer">
+                        <option value="10">10 Seconds</option>
+                        <option value="30">30 Seconds</option>
+                        <option value="60">1 Minute</option>
+                        <option value="120">2 Minutes</option>
+                        <option value="180">3 Minutes</option>
+                        <option value="240">4 Minutes</option>
+                        <option value="300">5 Minutes</option>
+                        <option value="600">10 Minutes</option>
+                        <option value="3600">1 Hour</option>
+                        <option value="7200">2 Hours</option>
+                        <option value="10800">3 Hours</option>
+                        <option value="14400">4 Hours</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Auth Modal -->
+    <div class="modal" id="authModal">
+        <div class="modal-content">
+            <div class="auth-tabs" id="authTabHeader">
+                <button class="auth-tab-btn active" id="tabLoginBtn" onclick="switchAuthTab('login')">Login</button>
+                <button class="auth-tab-btn" id="tabRegisterBtn" onclick="switchAuthTab('register')">Register</button>
+            </div>
+
+            <div id="loginFormSection">
+                <div class="modal-header"><h3>Secure Login</h3><span class="close-btn" onclick="closeModal('authModal')">✕</span></div>
+                <div class="form-group" style="margin-top: 8px;">
+                    <label>Email Address</label>
+                    <input type="email" id="loginEmail" placeholder="name@example.com">
+                </div>
+                <div class="form-group" style="margin-top: 8px;">
+                    <label>Password</label>
+                    <input type="password" id="loginPassword" placeholder="Enter password">
+                </div>
+                <button class="neon-btn-green" style="width:100%; margin-top:12px; padding: 12px; font-size: 14px; border-radius:6px; border:none; font-weight:bold; cursor:pointer; color:#000;" onclick="customLogin()">Login to Account</button>
+            </div>
+
+            <div id="registerFormSection" style="display: none;">
+                <div class="modal-header"><h3>Create Account</h3><span class="close-btn" onclick="closeModal('authModal')">✕</span></div>
+                <div id="refAlertBanner" style="font-size: 10px; font-weight: bold; background: #1c2330; padding: 6px; border-radius: 4px; color: #00ff87; margin-top: 4px; display: none;">🎁 Invited by a friend! Bonus applies on register.</div>
+                
+                <div style="display: flex; gap: 8px; margin-top: 6px;">
+                    <div class="form-group" style="flex:1;">
+                        <label>First name</label>
+                        <input type="text" id="regFirstName" placeholder="First name">
+                        <span class="error-text" id="errFirstName">Enter valid first name</span>
+                    </div>
+                    <div class="form-group" style="flex:1;">
+                        <label>Surname</label>
+                        <input type="text" id="regLastName" placeholder="Surname">
+                        <span class="error-text" id="errLastName">Enter valid surname</span>
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-top: 6px;">
+                    <label>Country</label>
+                    <select id="regCountry">
+                        <option value="">Select Country</option>
+                        <option value="Bangladesh">Bangladesh</option>
+                        <option value="United States">United States</option>
+                        <option value="United Kingdom">United Kingdom</option>
+                        <option value="Canada">Canada</option>
+                        <option value="Australia">Australia</option>
+                        <option value="India">India</option>
+                        <option value="United Arab Emirates">United Arab Emirates</option>
+                        <option value="Saudi Arabia">Saudi Arabia</option>
+                        <option value="Malaysia">Malaysia</option>
+                        <option value="Singapore">Singapore</option>
+                        <option value="Germany">Germany</option>
+                        <option value="France">France</option>
+                    </select>
+                    <span class="error-text" id="errCountry">Please select your country</span>
+                </div>
+
+                <div class="form-group" style="margin-top: 6px;">
+                    <label>Address</label>
+                    <input type="text" id="regAddress" placeholder="Street address, city">
+                    <span class="error-text" id="errAddress">Please enter your address</span>
+                </div>
+
+                <div class="form-group" style="margin-top: 6px;">
+                    <label>Profile Photo Upload</label>
+                    <input type="file" id="regPhotoFile" accept="image/*" style="padding: 6px;">
+                    <span class="error-text" id="errPhoto">Please upload a profile photo</span>
+                </div>
+
+                <div class="form-group" style="margin-top: 6px;">
+                    <label>Valid Email Address (Gmail)</label>
+                    <input type="email" id="regEmail" placeholder="name@gmail.com">
+                    <span class="error-text" id="errEmail">Enter a valid Gmail address (must contain @gmail.com)</span>
+                </div>
+
+                <div class="form-group" style="margin-top: 6px;">
+                    <label>Create Password</label>
+                    <input type="password" id="regPassword" placeholder="Min 6 chars">
+                    <span class="error-text" id="errPassword">Password must be at least 6 characters</span>
+                </div>
+
+                <button class="neon-btn-green" style="width:100%; margin-top:12px; padding: 12px; font-size: 14px; border-radius:6px; border:none; font-weight:bold; cursor:pointer; color:#000;" onclick="sendOtpCode()">Send Verification OTP</button>
+            </div>
+
+            <div id="otpVerifySection" style="display: none;">
+                <div class="modal-header"><h3>Verify Email OTP</h3><span class="close-btn" onclick="closeModal('authModal')">✕</span></div>
+                <p style="font-size: 11px; color: #8899a6; font-weight: bold; margin-top: 6px;">Check your 6-digit verification code.</p>
+                <div class="form-group" style="margin-top: 8px;">
+                    <label>Enter 6-Digit Code</label>
+                    <input type="text" id="enteredOtp" placeholder="123456" maxlength="6" style="text-align: center; font-size: 18px; letter-spacing: 4px;">
+                </div>
+                <button class="neon-btn-green" style="width:100%; margin-top:12px; padding: 12px; font-size: 14px; border-radius:6px; border:none; font-weight:bold; cursor:pointer; color:#000;" onclick="verifyOtpAndRegister()">Verify & Complete</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Deposit Options Modal -->
+    <div class="modal" id="depositModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Deposit Methods</h3>
+                <span class="close-btn" onclick="closeModal('depositModal')">✕</span>
+            </div>
+            
+            <div style="background: #1c2330; border: 1px solid #00ff87; padding: 12px; border-radius: 8px; margin-bottom: 6px; text-align: center;">
+                <b style="font-size: 12px; color: #00ff87; display: block; margin-bottom: 6px;"><i class="fa-brands fa-bitcoin"></i> Bitcoin Direct Deposit Address</b>
+                <div style="background: #0b0e14; padding: 8px; border-radius: 6px; font-family: monospace; font-size: 11px; color: #fff; word-break: break-all; user-select: all; margin-bottom: 8px;" id="btcAddressText">13WPjbkpzRFUFJpdWhkY8xLbKcJYm4LFap</div>
+                <div style="background: #fff; padding: 8px; display: inline-block; border-radius: 6px; margin-bottom: 4px;">
+                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=13WPjbkpzRFUFJpdWhkY8xLbKcJYm4LFap" alt="BTC QR Code" style="width: 100px; height: 100px; display: block;">
+                </div>
+                <span style="font-size: 10px; color: #8899a6; display: block;">Scan QR code or copy address to send Bitcoin (BTC)</span>
+            </div>
+
+            <div class="payment-grid">
+                <div class="payment-card" onclick="selectDepositMethod('Nagad', 'Min 500 BDT')">
+                    <b>Nagad <i class="fa-solid fa-wallet text-orange-400 text-sm"></i></b>
+                    <span>Personal: 01768584178</span>
+                </div>
+                <div class="payment-card" onclick="selectDepositMethod('Rocket', 'Min 500 BDT')">
+                    <b>Rocket <i class="fa-solid fa-wallet text-purple-400 text-sm"></i></b>
+                    <span>Personal: 01768584178</span>
+                </div>
+                <div class="payment-card" onclick="selectDepositMethod('USDT (ETH / ERC20)', 'Min $50.00')">
+                    <b>USDT (ERC20) <i class="fa-solid fa-coins text-indigo-400 text-sm"></i></b>
+                    <span>Min. $50.00</span>
+                </div>
+                <div class="payment-card" onclick="selectDepositMethod('USDT (TRX / TRC20)', 'Min $15.00')">
+                    <b>USDT (TRC20) <i class="fa-solid fa-circle-dollar-to-slot text-emerald-400 text-sm"></i></b>
+                    <span>Min. $15.00</span>
+                </div>
+                <div class="payment-card" onclick="selectDepositMethod('USDT (BSC / BEP20)', 'Min $20.00')">
+                    <b>USDT (BEP20) <i class="fa-solid fa-bolt text-yellow-400 text-sm"></i></b>
+                    <span>Min. $20.00</span>
+                </div>
+                <div class="payment-card" onclick="selectDepositMethod('TRX (Tron / TRC20)', 'Min $15.00')">
+                    <b>Tron (TRX) <i class="fa-solid fa-t text-red-500 text-sm"></i></b>
+                    <span>Min. $15.00</span>
+                </div>
+                <div class="payment-card" onclick="selectDepositMethod('DASH (Dash)', 'Min $15.00')">
+                    <b>Dash <i class="fa-solid fa-d text-cyan-400 text-sm"></i></b>
+                    <span>Min. $15.00</span>
+                </div>
+                <div class="payment-card" onclick="selectDepositMethod('DAI (BSC / BEP20)', 'Min $15.00')">
+                    <b>Dai <i class="fa-solid fa-dharmachakra text-yellow-500 text-sm"></i></b>
+                    <span>Min. $15.00</span>
+                </div>
+                <div class="payment-card" onclick="selectDepositMethod('BCH (Bitcoin Cash)', 'Min $15.00')">
+                    <b>Bitcoin Cash <i class="fa-solid fa-b text-amber-500 text-sm"></i></b>
+                    <span>Min. $15.00</span>
+                </div>
+                <div class="payment-card" onclick="selectDepositMethod('LTC (Litecoin)', 'Min $10.00')">
+                    <b>Litecoin (LTC) <i class="fa-solid fa-litecoin-sign text-blue-400 text-sm"></i></b>
+                    <span>Min. $10.00</span>
+                </div>
+                <div class="payment-card" onclick="selectDepositMethod('BTC (Bitcoin)', 'Min $10.00')">
+                    <b>Bitcoin (BTC) <i class="fa-brands fa-bitcoin text-amber-500 text-sm"></i></b>
+                    <span>Min. $10.00</span>
+                </div>
+                <div class="payment-card" onclick="selectDepositMethod('USDC (ETH / ERC20)', 'Min $50.00')">
+                    <b>USDC (ERC20) <i class="fa-solid fa-u text-blue-500 text-sm"></i></b>
+                    <span>Min. $50.00</span>
+                </div>
+                <div class="payment-card" onclick="selectDepositMethod('ETH (ETH / ERC20)', 'Min $50.00')">
+                    <b>Ethereum (ETH) <i class="fa-brands fa-ethereum text-indigo-400 text-sm"></i></b>
+                    <span>Min. $50.00</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Deposit Form Modal -->
+    <div class="modal" id="depositFormModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="depMethodTitle">Deposit</h3>
+                <span class="close-btn" onclick="closeModal('depositFormModal')">✕</span>
+            </div>
+            
+            <div style="background: #1c2330; border: 1px solid #00ff87; padding: 12px; border-radius: 8px; margin-bottom: 4px; text-align: center;" id="activeDepChannelInfoBox">
+                <b style="font-size: 11px; color: #00ff87; display: block; margin-bottom: 4px;" id="activeDepChannelTitle">Network Address</b>
+                <div style="background: #0b0e14; padding: 8px; border-radius: 6px; font-family: monospace; font-size: 11px; color: #fff; word-break: break-all; user-select: all; margin-bottom: 8px;" id="activeDepAddressText">--</div>
+                <div style="background: #fff; padding: 6px; display: inline-block; border-radius: 6px; margin-bottom: 2px;" id="activeDepQrContainer">
+                    <img id="activeDepQrImg" src="" alt="Deposit QR Code" style="width: 100px; height: 100px; display: block;">
+                </div>
+                <span style="font-size: 9px; color: #8899a6; display: block;" id="activeDepInstructionText">Scan QR or copy the network address above</span>
+            </div>
+
+            <div class="form-group">
+                <label>Deposit Amount ($)</label>
+                <input type="number" id="depAmount" placeholder="Enter amount">
+                <span class="error-text" id="errDepAmount">Please enter a valid deposit amount</span>
+            </div>
+            <div class="form-group">
+                <label>Transaction ID / Hash / Sender Number</label>
+                <input type="text" id="depTrxId" placeholder="Enter valid TrxID or Transaction Hash">
+                <span class="error-text" id="errDepTrx">Real transaction info required! Invalid/fake entries will be rejected.</span>
+            </div>
+            <button class="neon-btn-green" style="padding: 12px; border-radius:6px; border:none; font-weight:bold; cursor:pointer; color:#000;" onclick="submitDeposit()">Submit Deposit</button>
+        </div>
+    </div>
+
+    <!-- Withdraw Modal -->
+    <div class="modal" id="withdrawModal">
+        <div class="modal-content" style="background: #151a23; border: 1px solid #2a3447; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.9);">
+            <div class="modal-header">
+                <h3 style="color: #ffffff; font-size: 16px; font-weight: bold;">Withdraw Funds</h3>
+                <span class="close-btn" onclick="closeModal('withdrawModal')">✕</span>
+            </div>
+            <div class="form-group">
+                <label>Payment Method</label>
+                <select id="witMethod">
+                    <option value="Nagad">Nagad </option>
+                    <option value="Rocket">Rocket </option>
+                    <option value="Bitcoin (BTC)">Bitcoin (BTC)</option>
+                    <option value="USDT TRC20">USDT (TRC-20)</option>
+                    <option value="USDT ERC20">USDT (ERC-20)</option>
+                    <option value="USDT BEP20">USDT (BEP-20)</option>
+                    <option value="Litecoin (LTC)">Litecoin (LTC)</option>
+                    <option value="Ethereum (ETH)">Ethereum (ETH)</option>
+                    <option value="Tron (TRX)">Tron (TRX)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Account / Personal Wallet Address <span style="color: #00ff87;">( number or address )</span></label>
+                <input type="text" id="witAccount" placeholder="Enter valid phone number or wallet address">
+                <span class="error-text" id="errWitAccount" style="display: block; color: #ff5252;">⚠️ Valid number or wallet address is mandatory for withdrawal!</span>
+            </div>
+            <div class="form-group">
+                <label>Amount ($)</label>
+                <input type="number" id="witAmount" placeholder="Min $10" min="10">
+                <span class="error-text" id="errWitAmount">Minimum withdrawal is $10 or check balance</span>
+            </div>
+            <button class="neon-btn-green" style="padding: 12px; border-radius:6px; border:none; font-weight:bold; cursor:pointer; color:#000;" onclick="submitWithdraw()">Submit Request</button>
+        </div>
+    </div>
+
+    <!-- Referral Modal -->
+    <div class="modal" id="referralModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>🎁 Invite Friends & Earn</h3>
+                <span class="close-btn" onclick="closeModal('referralModal')">✕</span>
+            </div>
+            <div style="font-size: 11px; color: #a0aec0; font-weight: 600; line-height: 1.4;">
+                Share your unique link. When users join, you instantly receive <b>$0.25</b> bonus to your real balance!
+            </div>
+            <div class="form-group" style="margin-top: 8px;">
+                <label>Your Referral Link</label>
+                <div style="display: flex; gap: 6px;">
+                    <input type="text" id="myReferralLinkInput" readonly style="flex: 1; background: #0b0e14; color: #00ff87;">
+                    <button class="neon-btn-green" style="padding: 8px 12px; border:none; border-radius:6px; font-weight:bold; color:#000; cursor:pointer;" onclick="copyReferralLink()">Copy</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Trade Result Modal -->
+    <div class="modal" id="tradeResultModal">
+        <div class="modal-content" style="background: #121821; border: 2px solid #2a3447; text-align: center; padding: 25px 15px; max-width: 340px;">
+            <div id="tradeResultIcon" style="font-size: 40px; margin-bottom: 5px;">🎉</div>
+            <div id="tradeResultTitle" style="font-size: 20px; font-weight: bold; margin-bottom: 6px;">Trade WIN!</div>
+            <div id="tradeResultDesc" style="font-size: 15px; color: #d0e1fd; margin-bottom: 16px; font-weight: bold;">Profit: +$0.00</div>
+            <button class="neon-btn-green" style="padding: 10px; font-size: 14px; font-weight: bold; width:100%; border:none; border-radius:6px; color:#000; cursor:pointer;" onclick="closeModal('tradeResultModal')">OK</button>
+        </div>
+    </div>
+
+    <!-- Trade History Popup Modal -->
+    <div class="modal" id="tradeHistoryModal">
+        <div class="modal-content" style="max-width: 440px;">
+            <div class="modal-header">
+                <div style="display: flex; align-items: center; justify-content: space-between; width: 100%;">
+                    <h3 style="color: #00ff87;">📊 Trade History</h3>
+                    <span id="activeTradeCountLabel" style="font-size: 11px; font-weight: bold; color: #8899a6; background: #1c2330; padding: 2px 8px; border-radius: 4px;">0 Active</span>
+                </div>
+                <span class="close-btn" onclick="closeModal('tradeHistoryModal')" style="margin-left: 10px;">✕</span>
+            </div>
+            <div id="tradeHistoryListContainer" style="padding: 4px 0; overflow-y: auto; max-height: 280px; display: flex; flex-direction: column; gap: 4px;">
+                <div id="tradeHistoryList" style="display: flex; flex-direction: column; gap: 4px; width: 100%;">
+                    <div style="font-size: 11px; color: #556677; text-align: center; padding: 10px;">No trade history yet. Execute trades to see them update instantly.</div>
+                </div>
+            </div>
+            <button class="neon-btn-green" style="padding: 10px; font-size: 13px; font-weight: bold; border:none; border-radius:6px; color:#000; cursor:pointer; margin-top: 6px;" onclick="closeModal('tradeHistoryModal')">Close</button>
+        </div>
+    </div>
+
+    <!-- Transaction History Modal -->
+    <div class="modal" id="transactionHistoryModal">
+        <div class="modal-content" style="max-width: 480px;">
+            <div class="modal-header">
+                <h3 style="color: #00ff87;">💳 Payment History (Deposits & Withdrawals)</h3>
+                <span class="close-btn" onclick="closeModal('transactionHistoryModal')">✕</span>
+            </div>
+            <div style="display: flex; gap: 8px; margin-bottom: 8px;">
+                <button class="auth-tab-btn active" id="trxTabDepBtn" onclick="switchTrxTab('deposit')">Deposits</button>
+                <button class="auth-tab-btn" id="trxTabWitBtn" onclick="switchTrxTab('withdraw')">Withdrawals</button>
+            </div>
+            <div id="depositHistoryListContainer" style="max-height: 240px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px;">
+                <div style="font-size: 11px; color: #556677; text-align: center; padding: 10px;">No deposit history found.</div>
+            </div>
+            <div id="withdrawHistoryListContainer" style="max-height: 240px; overflow-y: auto; display: none; flex-direction: column; gap: 6px;">
+                <div style="font-size: 11px; color: #556677; text-align: center; padding: 10px;">No withdrawal history found.</div>
+            </div>
+            <button class="neon-btn-green" style="padding: 10px; font-size: 13px; font-weight: bold; border:none; border-radius:6px; color:#000; cursor:pointer; margin-top: 6px;" onclick="closeModal('transactionHistoryModal')">Close</button>
+        </div>
+    </div>
+
+    <!-- Security & 2FA Modal -->
+    <div class="modal" id="securityModal">
+        <div class="modal-content" style="max-width: 400px;">
+            <div class="modal-header">
+                <h3 style="color: #00ff87;">🔒 Two-Factor Authentication (2FA)</h3>
+                <span class="close-btn" onclick="closeModal('securityModal')">✕</span>
+            </div>
+            <p style="font-size: 11px; color: #a0aec0; line-height: 1.4;">Enhance your account security by enabling Google Authenticator or Email OTP verification for login and withdrawals.</p>
+            <div class="form-group" style="margin-top: 6px;">
+                <label>2FA Method</label>
+                <select id="twoFaMethodSelect" onchange="toggle2faFields()">
+                    <option value="disabled">Disabled</option>
+                    <option value="email">Email OTP Verification</option>
+                    <option value="authenticator">Google Authenticator App</option>
+                </select>
+            </div>
+            <div id="authenticatorSetupBox" style="display: none; background: #0b0e14; padding: 10px; border-radius: 6px; border: 1px solid #2a3447; text-align: center; margin-top: 6px;">
+                <span style="font-size: 10px; color: #8899a6; display: block; margin-bottom: 6px;">Scan QR Code with Google Authenticator</span>
+                <img src="https://api.qrserver.com/v1/create-qr-code/?size=110x110&data=otpauth://totp/USAForex:user?secret=JBSWY3DPEHPK3PXP" alt="2FA QR Code" style="width: 100px; height: 100px; display: inline-block; background: #fff; padding: 4px; border-radius: 4px;">
+                <div style="font-family: monospace; font-size: 11px; color: #00ff87; margin-top: 6px;">Secret Key: JBSW Y3DP EHPK 3PXP</div>
+            </div>
+            <button class="neon-btn-green" style="padding: 11px; font-size: 13px; font-weight: bold; border:none; border-radius:6px; color:#000; cursor:pointer; margin-top: 8px;" onclick="saveSecuritySettings()">Save Security Settings</button>
+        </div>
+    </div>
+
+    <!-- Custom Alert Popup -->
+    <div class="modal" id="customAlertModal">
+        <div class="modal-content" style="max-width: 320px; padding: 16px; text-align: center;">
+            <div id="customAlertText" style="font-size: 13px; font-weight: 600; color: #ffffff; margin-bottom: 14px; line-height: 1.4;">Message</div>
+            <button class="neon-btn-green" style="padding: 10px; font-size: 13px; font-weight: bold; width: 100%; border:none; border-radius:6px; color:#000; cursor:pointer;" onclick="closeModal('customAlertModal')">OK</button>
+        </div>
+    </div>
+
+    <!-- Support Modal -->
+    <div class="modal" id="supportModal">
+        <div class="modal-content" id="supportModalContentBox" style="transition: all 0.3s ease;">
+            <div class="modal-header">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <h3>Live Chat Support</h3>
+                    <button id="chatFullscreenToggleBtn" onclick="toggleChatFullscreen()" style="background: #1c2330; border: 1px solid #2a3447; color: #00ff87; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; cursor: pointer;" title="Toggle Fullscreen Chat">^</button>
+                </div>
+                <span class="close-btn" onclick="closeModal('supportModal')">✕</span>
+            </div>
+            <div style="height: 180px; background:#0b0e14; border:1px solid #2a3447; border-radius:6px; padding:8px; font-size:11px; font-weight:600; overflow-y:auto; display:flex; flex-direction:column; gap:8px; transition: height 0.3s ease;" id="chatBox">
+                <div style="align-self: flex-end; max-width: 80%; background: #1c2330; padding: 6px 10px; border-radius: 8px 8px 0px 8px; border-right: 3px solid #00ff87;"><b style="color:#00ff87;">Support:</b> Welcome to Usa.Forex Support. How can we help? You can send messages directly to admin.</div>
+            </div>
+
+            <div style="display:flex; gap:6px; margin-top:4px; align-items:center;" id="chatInputAreaRow">
+                <input type="text" id="supportMsg" placeholder="Type message or describe issue..." style="flex:1; background:#0b0e14; border:1px solid #2a3447; color:#fff; padding:8px; border-radius:6px; font-size:11px;">
+                <button class="neon-btn-green" style="padding:8px 14px; border:none; border-radius:6px; font-weight:bold; color:#000; cursor:pointer;" onclick="sendMessage()">Send</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Profile Modal -->
+    <div class="modal" id="profileModal">
+        <div class="modal-content" style="background: #121822; border: 1px solid #00ff87; max-width: 420px; padding: 18px;">
+            <div class="modal-header" style="border-bottom: 1px solid #232a36; padding-bottom: 8px;">
+                <h3 style="color: #00ff87; font-size: 15px; font-weight: bold; display: flex; align-items: center; gap: 6px;"><i class="fa-solid fa-id-badge"></i> Profile & KYC Overview</h3>
+                <span class="close-btn" onclick="closeModal('profileModal')">✕</span>
+            </div>
+            
+            <div style="display: flex; align-items: center; gap: 12px; background: #1a2230; padding: 12px; border-radius: 8px; border: 1px solid #2a3447; margin-top: 4px;">
+                <img id="profPhotoImg" src="" style="width: 56px; height: 56px; border-radius: 50%; object-fit: cover; border: 2px solid #00ff87; display:none;" alt="Profile">
+                <div style="width: 56px; height: 56px; background: #00ff87; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: bold; color: #000;" id="profAvatar">U</div>
+                <div style="display: flex; flex-direction: column; gap: 2px; overflow: hidden;">
+                    <b id="profEmailMain" style="font-size: 12px; color:#ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Not Logged In</b>
+                    <div style="font-size: 11px; color: #94a3b8; font-family: monospace;" id="profIdText">ID: --</div>
+                    <div style="font-size: 10px; font-weight: bold; color: #00ff87; display: flex; align-items: center; gap: 4px;" id="kycStatusBadge"><i class="fa-solid fa-circle-check"></i> KYC Status: Verified</div>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px;">
+                <div class="form-group"><label>First Name</label><input type="text" id="profFirstName" readonly style="background: #0d1219; color: #e2e8f0; font-size: 12px;"></div>
+                <div class="form-group"><label>Last Name</label><input type="text" id="profLastName" readonly style="background: #0d1219; color: #e2e8f0; font-size: 12px;"></div>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                <div class="form-group"><label>Country</label><input type="text" id="profCountry" readonly style="background: #0d1219; color: #e2e8f0; font-size: 12px;"></div>
+                <div class="form-group"><label>Address</label><input type="text" id="profAddress" readonly style="background: #0d1219; color: #e2e8f0; font-size: 12px;"></div>
+            </div>
+            <div class="form-group"><label>Email Address</label><input type="text" id="profEmailInput" readonly style="background: #0d1219; color: #e2e8f0; font-size: 12px;"></div>
+
+            <div style="background: #1c2330; padding: 10px; border-radius: 6px; border: 1px solid #2a3447; margin-top: 6px;">
+                <span style="font-size: 11px; font-weight: bold; color: #fff; display: block; margin-bottom: 4px;">KYC Identity Verification</span>
+                <input type="file" id="kycDocFile" accept="image/*" style="padding: 4px; font-size: 10px; margin-bottom: 6px; width: 100%;">
+                <button class="neon-btn-green" style="padding: 8px; font-size: 11px; font-weight: bold; border:none; border-radius:4px; color:#000; width:100%; cursor:pointer;" onclick="submitKycVerification()">Upload NID / Passport for Verification</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Modal -->
+    <div class="modal" id="notificationModal">
+        <div class="modal-content">
+            <div class="modal-header"><h3>Notifications</h3><span class="close-btn" onclick="closeModal('notificationModal')">✕</span></div>
+            <div id="notificationListContainer" style="max-height: 200px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px;">
+                <div style="color: #8899a6; text-align: center; font-size: 11px;">No new notifications.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript & Canvas Engine -->
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyCfk8M9FMe0Q7bR2HzQdX4Uq2XSuQzOf9k",
+            projectId: "usaforextred",
+            databaseURL: "https://usaforextred-default-rtdb.firebaseio.com"
+        };
+
+        if (!firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
+        }
+        const db = firebase.database();
+
+        let currentUserId = null;
+        let currentUserEmail = null;
+        let currentUserProfileData = {};
+        let userRealBalance = 0;
+        let userDemoBalance = 10000.00;
+        let isDemoMode = true;
+        let generatedOtp = '';
+        let pendingRegData = {};
+        let referrerUidFromUrl = null;
+        let isChatFullscreen = false;
+        let isFullSkinActive = false;
+        let selectedDepositMethodName = 'USDT (TRX / TRC20)';
+        let forceTradeMode = 'RANDOM';
+
+        const depositChannelsMap = {
+            'Nagad': { address: '01768584178', network: 'Nagad Personal Account', min: 'Min 10 $', isPhone: true },
+            'Rocket': { address: '01768584178', network: 'Rocket Personal Account', min: 'Min 10 $', isPhone: true },
+            'USDT (ETH / ERC20)': { address: '0x4cd5f18e4f249179774d3dc80e8c6084ec7caa42', network: 'ETH (Ethereum / ERC20)', min: 'Min $50.00' },
+            'USDT (TRX / TRC20)': { address: 'TLU3C3Fx8CYEr47ntYBpqWp6ZDQNK3TuwN', network: 'TRX (Tron / TRC20)', min: 'Min $15.00' },
+            'USDT (BSC / BEP20)': { address: '0x4cd5f18e4f249179774d3dc80e8c6084ec7caa42', network: 'BSC (BNB Smart Chain / BEP20)', min: 'Min $20.00' },
+            'TRX (Tron / TRC20)': { address: 'TLU3C3Fx8CYEr47ntYBpqWp6ZDQNK3TuwN', network: 'TRX (Tron / TRC20)', min: 'Min $15.00' },
+            'DASH (Dash)': { address: 'Xk7z7QaFYmpt9kvhiFZTmWo7AtwkqLEu1U', network: 'DASH (Dash)', min: 'Min $15.00' },
+            'DAI (BSC / BEP20)': { address: '0x4cd5f18e4f249179774d3dc80e8c6084ec7caa42', network: 'BSC (BNB Smart Chain / BEP20)', min: 'Min $15.00' },
+            'BCH (Bitcoin Cash)': { address: '13WPjbkpzRFUFJpdWhkY8xLbKcJYm4LFap', network: 'BCH (Bitcoin Cash)', min: 'Min $15.00' },
+            'LTC (Litecoin)': { address: 'LN8oj7WGUzkEJUQuWT1SXh826Beua8eRdk', network: 'LTC (Litecoin)', min: 'Min $10.00' },
+            'BTC (Bitcoin)': { address: '13WPjbkpzRFUFJpdWhkY8xLbKcJYm4LFap', network: 'BTC (Bitcoin)', min: 'Min $10.00' },
+            'USDC (ETH / ERC20)': { address: '0x4cd5f18e4f249179774d3dc80e8c6084ec7caa42', network: 'ETH (Ethereum / ERC20)', min: 'Min $50.00' },
+            'ETH (ETH / ERC20)': { address: '0x4cd5f18e4f249179774d3dc80e8c6084ec7caa42', network: 'ETH (Ethereum / ERC20)', min: 'Min $50.00' }
+        };
+
+        function showCustomAlert(msg) {
+            let el = document.getElementById('customAlertText');
+            if (el) el.innerText = msg;
+            openModal('customAlertModal');
+        }
+
+        function openModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) modal.style.display = 'flex';
+        }
+
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) modal.style.display = 'none';
+        }
+
+        function selectDepositMethod(methodName, minText) {
+            selectedDepositMethodName = methodName;
+            let channelInfo = depositChannelsMap[methodName] || { address: '13WPjbkpzRFUFJpdWhkY8xLbKcJYm4LFap', network: 'Default Network', min: minText };
+            
+            document.getElementById('depMethodTitle').innerText = 'Deposit via ' + methodName + ' (' + channelInfo.min + ')';
+            document.getElementById('activeDepChannelTitle').innerText = 'Send Money to ' + channelInfo.network + ':';
+            document.getElementById('activeDepAddressText').innerText = channelInfo.address;
+            
+            let qrContainer = document.getElementById('activeDepQrContainer');
+            let instructionText = document.getElementById('activeDepInstructionText');
+            
+            if (channelInfo.isPhone) {
+                qrContainer.style.display = 'none';
+                instructionText.innerText = 'Send money via ' + methodName + ' Send Money to the personal number above, then enter your TrxID/Sender Number below.';
+            } else {
+                qrContainer.style.display = 'inline-block';
+                document.getElementById('activeDepQrImg').src = 'https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=' + encodeURIComponent(channelInfo.address);
+                instructionText.innerText = 'Scan QR or copy the network address above';
+            }
+            
+            document.getElementById('depAmount').value = '';
+            document.getElementById('depTrxId').value = '';
+            closeModal('depositModal');
+            openModal('depositFormModal');
+        }
+
+        function submitDeposit() {
+            let amount = parseFloat(document.getElementById('depAmount').value);
+            let trxId = document.getElementById('depTrxId').value.trim();
+
+            if (isNaN(amount) || amount <= 0) {
+                return showCustomAlert('Please enter a valid deposit amount!');
+            }
+            if (!trxId) {
+                return showCustomAlert('Please enter Transaction ID or Hash / Sender Number!');
+            }
+
+            let depId = 'dep_' + Date.now();
+            let depData = {
+                id: depId,
+                userId: currentUserId,
+                uid: currentUserId,
+                userEmail: currentUserEmail,
+                email: currentUserEmail,
+                method: selectedDepositMethodName,
+                amount: amount,
+                trxId: trxId,
+                status: 'Pending',
+                time: new Date().toLocaleString()
+            };
+
+            db.ref('deposits/' + depId).set(depData, (error) => {
+                if (error) {
+                    showCustomAlert('Failed to submit deposit request.');
+                } else {
+                    showCustomAlert('Deposit request submitted successfully! Pending admin approval.');
+                    closeModal('depositFormModal');
+                }
+            });
+        }
+
+        function submitWithdraw() {
+            let method = document.getElementById('witMethod').value;
+            let account = document.getElementById('witAccount').value.trim();
+            let amount = parseFloat(document.getElementById('witAmount').value);
+
+            if (!account || account.length < 3) {
+                return showCustomAlert('⚠️ Error: You must enter a valid account number or wallet address to withdraw funds!');
+            }
+            if (isNaN(amount) || amount < 10) {
+                return showCustomAlert('Minimum withdrawal amount is $10!');
+            }
+
+            let activeBalance = isDemoMode ? userDemoBalance : userRealBalance;
+            if (amount > activeBalance) {
+                return showCustomAlert('Insufficient balance for withdrawal!');
+            }
+
+            let witId = 'wit_' + Date.now();
+            let witData = {
+                id: witId,
+                userId: currentUserId,
+                uid: currentUserId,
+                userEmail: currentUserEmail,
+                email: currentUserEmail,
+                method: method,
+                account: account,
+                amount: amount,
+                mode: isDemoMode ? 'DEMO' : 'REAL',
+                status: 'Pending',
+                time: new Date().toLocaleString()
+            };
+
+            db.ref('withdrawals/' + witId).set(witData, (error) => {
+                if (error) {
+                    showCustomAlert('Failed to submit withdrawal request.');
+                } else {
+                    if (!isDemoMode) {
+                        userRealBalance -= amount;
+                        db.ref('users/' + currentUserId + '/balance').set(userRealBalance);
+                    } else {
+                        userDemoBalance -= amount;
+                        document.getElementById('userBalance').innerText = '$' + userDemoBalance.toFixed(2);
+                    }
+                    showCustomAlert('Withdrawal request submitted successfully! Pending admin review.');
+                    closeModal('withdrawModal');
+                }
+            });
+        }
+
+        function sendMessage() {
+            let msgInput = document.getElementById('supportMsg');
+            let msgText = msgInput.value.trim();
+            if (!msgText || !currentUserId) return;
+
+            let chatId = 'msg_' + Date.now();
+            db.ref('chats/' + currentUserId + '/' + chatId).set({
+                sender: 'user',
+                text: msgText,
+                unread: true,
+                time: new Date().toLocaleTimeString()
+            });
+            msgInput.value = '';
+        }
+
+        function listenToUserChatMessages() {
+            if (!currentUserId) return;
+            db.ref('chats/' + currentUserId).on('value', (snap) => {
+                let chatBox = document.getElementById('chatBox');
+                chatBox.innerHTML = `<div style="align-self: flex-end; max-width: 80%; background: #1c2330; padding: 6px 10px; border-radius: 8px 8px 0px 8px; border-right: 3px solid #00ff87;"><b style="color:#00ff87;">Support:</b> Welcome to Usa.Forex Support. How can we help? You can send messages directly to admin.</div>`;
+                if (snap.exists()) {
+                    snap.forEach((child) => {
+                        let m = child.val();
+                        let isUser = m.sender === 'user';
+                        let messageText = m.text || m.message || '';
+                        
+                        let msgElement = document.createElement('div');
+                        if (isUser) {
+                            msgElement.style.cssText = "align-self: flex-start; max-width: 80%; background: #152238; padding: 6px 10px; border-radius: 8px 8px 8px 0px; border-left: 3px solid #60efff; margin-top: 4px;";
+                            msgElement.innerHTML = `<b style="color:#60efff;">You:</b> ${messageText}`;
+                        } else {
+                            msgElement.style.cssText = "align-self: flex-end; max-width: 80%; background: #1c2330; padding: 6px 10px; border-radius: 8px 8px 0px 8px; border-right: 3px solid #00ff87; margin-top: 4px;";
+                            msgElement.innerHTML = `<b style="color:#00ff87;">Support:</b> ${messageText}`;
+                        }
+                        
+                        chatBox.appendChild(msgElement);
+                    });
+                    chatBox.scrollTop = chatBox.scrollHeight;
+                }
+            });
+        }
+
+        // Admin global notices (from the shared USAForexTred Realtime Database)
+        function listenToGlobalNotice() {
+            db.ref('globalNotice').on('value', (snap) => {
+                if (!snap.exists()) return;
+                const notice = snap.val() || {};
+                const message = notice.message || notice.text || '';
+                if (message) {
+                    showCustomAlert(message);
+                }
+            });
+        }
+
+        function listenToNotifications() {
+            if (!currentUserId) return;
+            db.ref('notifications/' + currentUserId).on('value', (snap) => {
+                let container = document.getElementById('notificationListContainer');
+                let badge = document.getElementById('notifBadge');
+                container.innerHTML = '';
+                let count = 0;
+                if (snap.exists()) {
+                    snap.forEach((child) => {
+                        count++;
+                        let n = child.val();
+                        container.innerHTML += `
+                            <div style="background: #1c2330; padding: 8px; border-radius: 6px; border-left: 3px solid #00ff87; font-size: 11px; margin-bottom: 4px;">
+                                <b style="color: #fff;">${n.title || 'Notification'}</b>
+                                <span style="display: block; color: #a0aec0; margin-top: 2px;">${n.message || n.text}</span>
+                                <span style="display: block; color: #8899a6; font-size: 9px; margin-top: 2px;">${n.time}</span>
+                            </div>
+                        `;
+                    });
+                    badge.innerText = count;
+                } else {
+                    container.innerHTML = '<div style="color: #8899a6; text-align: center; font-size: 11px;">No new notifications.</div>';
+                    badge.innerText = '0';
+                }
+            });
+
+            db.ref('notifications').on('child_added', (snap) => {
+                let n = snap.val();
+                if (n && n.text && !n.title) {
+                    showCustomAlert("📢 BROADCAST NOTICE:\n\n" + n.text);
+                }
+            });
+        }
+
+        function switchTrxTab(type) {
+            let depBtn = document.getElementById('trxTabDepBtn');
+            let witBtn = document.getElementById('trxTabWitBtn');
+            let depCont = document.getElementById('depositHistoryListContainer');
+            let witCont = document.getElementById('withdrawHistoryListContainer');
+
+            if (type === 'deposit') {
+                depBtn.classList.add('active');
+                witBtn.classList.remove('active');
+                depCont.style.display = 'flex';
+                witCont.style.display = 'none';
+            } else {
+                witBtn.classList.add('active');
+                depBtn.classList.remove('active');
+                witCont.style.display = 'flex';
+                depCont.style.display = 'none';
+            }
+        }
+
+        function listenToTransactionHistories() {
+            if (!currentUserId) return;
+
+            db.ref('deposits').orderByChild('userId').equalTo(currentUserId).on('value', (snap) => {
+                let depContainer = document.getElementById('depositHistoryListContainer');
+                depContainer.innerHTML = '';
+                if (snap.exists()) {
+                    snap.forEach((child) => {
+                        let d = child.val();
+                        let statusColor = '#f59e0b';
+                        if (String(d.status || '').toLowerCase() === 'approved') statusColor = '#00ff87';
+                        if (String(d.status || '').toLowerCase() === 'rejected') statusColor = '#ef4444';
+
+                        depContainer.innerHTML += `
+                            <div style="background: #1c2330; border: 1px solid #2a3447; border-left: 4px solid ${statusColor}; padding: 10px; border-radius: 6px; display: flex; justify-content: space-between; align-items: center;">
+                                <div style="display: flex; flex-direction: column; gap: 2px;">
+                                    <b style="font-size: 12px; color: #fff;">${d.method}</b>
+                                    <span style="font-size: 10px; color: #94a3b8; font-family: monospace;">TrxID/Address: ${d.trxId}</span>
+                                    <span style="font-size: 9px; color: #64748b;">${d.time}</span>
+                                </div>
+                                <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 4px;">
+                                    <span style="font-size: 13px; font-weight: bold; color: #00ff87;">+$${parseFloat(d.amount).toFixed(2)}</span>
+                                    <span style="font-size: 9px; font-weight: bold; padding: 2px 6px; border-radius: 4px; background: ${statusColor}22; color: ${statusColor};">${d.status}</span>
+                                </div>
+                            </div>
+                        `;
+                    });
+                } else {
+                    depContainer.innerHTML = '<div style="font-size: 11px; color: #556677; text-align: center; padding: 10px;">No deposit history found.</div>';
+                }
+            });
+
+            db.ref('withdrawals').orderByChild('userId').equalTo(currentUserId).on('value', (snap) => {
+                let witContainer = document.getElementById('withdrawHistoryListContainer');
+                witContainer.innerHTML = '';
+                if (snap.exists()) {
+                    snap.forEach((child) => {
+                        let w = child.val();
+                        let statusColor = '#f59e0b';
+                        if (String(w.status || '').toLowerCase() === 'approved') statusColor = '#00ff87';
+                        if (String(w.status || '').toLowerCase() === 'rejected') statusColor = '#ef4444';
+
+                        witContainer.innerHTML += `
+                            <div style="background: #1c2330; border: 1px solid #2a3447; border-left: 4px solid ${statusColor}; padding: 10px; border-radius: 6px; display: flex; justify-content: space-between; align-items: center;">
+                                <div style="display: flex; flex-direction: column; gap: 2px;">
+                                    <b style="font-size: 12px; color: #fff;">${w.method}</b>
+                                    <span style="font-size: 10px; color: #94a3b8; font-family: monospace;">Account: ${w.account}</span>
+                                    <span style="font-size: 9px; color: #64748b;">${w.time}</span>
+                                </div>
+                                <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 4px;">
+                                    <span style="font-size: 13px; font-weight: bold; color: #ff5252;">-$${parseFloat(w.amount).toFixed(2)}</span>
+                                    <span style="font-size: 9px; font-weight: bold; padding: 2px 6px; border-radius: 4px; background: ${statusColor}22; color: ${statusColor};">${w.status}</span>
+                                </div>
+                            </div>
+                        `;
+                    });
+                } else {
+                    witContainer.innerHTML = '<div style="font-size: 11px; color: #556677; text-align: center; padding: 10px;">No withdrawal history found.</div>';
+                }
+            });
+        }
+
+        function toggleHamburgerMenu(event) {
+            event.stopPropagation();
+            let dropdown = document.getElementById('hamburgerDropdown');
+            if (dropdown.style.display === 'flex') {
+                dropdown.style.display = 'none';
+            } else {
+                dropdown.style.display = 'flex';
+            }
+        }
+
+        function closeHamburgerMenu() {
+            let dropdown = document.getElementById('hamburgerDropdown');
+            if (dropdown) dropdown.style.display = 'none';
+        }
+
+        window.addEventListener('click', function(e) {
+            let menuBtn = document.getElementById('hamburgerMenuBtn');
+            let dropdown = document.getElementById('hamburgerDropdown');
+            if (dropdown && dropdown.style.display === 'flex' && !dropdown.contains(e.target) && e.target !== menuBtn) {
+                dropdown.style.display = 'none';
+            }
+        });
+
+        function toggleAccountMode() {
+            isDemoMode = !isDemoMode;
+            let switcherBtn = document.getElementById('accountSwitcherBtn');
+            let balanceTitle = document.getElementById('balanceTitleLabel');
+            let balanceDisplay = document.getElementById('userBalance');
+
+            if (isDemoMode) {
+                switcherBtn.innerText = 'Demo Mode';
+                switcherBtn.style.border = '1px solid #00ff87';
+                switcherBtn.style.color = '#00ff87';
+                balanceTitle.innerText = 'BALANCE (DEMO)';
+                balanceDisplay.innerText = '$' + userDemoBalance.toFixed(2);
+            } else {
+                switcherBtn.innerText = 'Real Mode';
+                switcherBtn.style.border = '1px solid #ff5252';
+                switcherBtn.style.color = '#ff5252';
+                balanceTitle.innerText = 'BALANCE (REAL)';
+                balanceDisplay.innerText = '$' + userRealBalance.toFixed(2);
+            }
+        }
+
+        function toggleFullSkin() {
+            isFullSkinActive = !isFullSkinActive;
+            const bodyEl = document.body;
+            const exitBtn = document.getElementById('exitFullSkinBtn');
+            const navBtn = document.getElementById('fullSkinNavBtn');
+
+            if (isFullSkinActive) {
+                bodyEl.classList.add('full-skin-active');
+                exitBtn.style.display = 'block';
+                if (navBtn) {
+                    navBtn.innerHTML = '🔲 Exit Full Skin';
+                    navBtn.style.color = '#ff5252';
+                }
+            } else {
+                bodyEl.classList.remove('full-skin-active');
+                exitBtn.style.display = 'none';
+                if (navBtn) {
+                    navBtn.innerHTML = '🔲 Full Skin';
+                    navBtn.style.color = '#fff';
+                }
+            }
+        }
+
+        function changeChartPair() {
+            let pair = document.getElementById('marketPair').value;
+            let iframe = document.getElementById('tvChartFrame');
+            iframe.src = `https://s.tradingview.com/widgetembed/?frameElementId=tradingview_1&symbol=${encodeURIComponent(pair)}&interval=1&hidesidetoolbar=0&symboledit=1&theme=dark&style=1`;
+        }
+
+        const canvas = document.getElementById('liveCandleCanvas');
+        if (canvas) {
+            const ctx = canvas.getContext('2d');
+            function resizeCanvas() {
+                canvas.width = canvas.offsetWidth;
+                canvas.height = canvas.offsetHeight;
+            }
+            window.addEventListener('resize', resizeCanvas);
+            resizeCanvas();
+
+            let candles = [];
+            let currentPrice = 64350.00;
+            for (let i = 0; i < 26; i++) {
+                let open = currentPrice + (Math.random() - 0.5) * 45;
+                let close = open + (Math.random() - 0.47) * 50;
+                let high = Math.max(open, close) + Math.random() * 30;
+                let low = Math.min(open, close) - Math.random() * 30;
+                candles.push({ open, high, low, close });
+                currentPrice = close;
+            }
+
+            function drawChart() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                let paddingBottom = 20;
+                let chartHeight = canvas.height - paddingBottom;
+                let candleWidth = canvas.width / candles.length;
+                let minPrice = Math.min(...candles.map(c => c.low));
+                let maxPrice = Math.max(...candles.map(c => c.high));
+                let priceRange = maxPrice - minPrice || 1;
+
+                candles.forEach((c, index) => {
+                    let x = index * candleWidth + candleWidth / 2;
+                    let openY = chartHeight - ((c.open - minPrice) / priceRange) * (chartHeight - 30) - 15;
+                    let closeY = chartHeight - ((c.close - minPrice) / priceRange) * (chartHeight - 30) - 15;
+                    let highY = chartHeight - ((c.high - minPrice) / priceRange) * (chartHeight - 30) - 15;
+                    let lowY = chartHeight - ((c.low - minPrice) / priceRange) * (chartHeight - 30) - 15;
+
+                    let isGreen = c.close >= c.open;
+                    let color = isGreen ? '#00ff87' : '#ef4444';
+
+                    ctx.strokeStyle = color;
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.moveTo(x, highY);
+                    ctx.lineTo(x, lowY);
+                    ctx.stroke();
+
+                    ctx.fillStyle = color;
+                    let boxW = Math.max(3, candleWidth * 0.65);
+                    let boxH = Math.abs(closeY - openY);
+                    ctx.fillRect(x - boxW / 2, Math.min(openY, closeY), boxW, boxH < 2 ? 2 : boxH);
+                });
+            }
+
+            const priceDisplay = document.getElementById('livePriceDisplay');
+            setInterval(() => {
+                let last = candles[candles.length - 1];
+                let delta = (Math.random() - 0.47) * 18;
+                last.close += delta;
+                if (last.close > last.high) last.high = last.close;
+                if (last.close < last.low) last.low = last.close;
+                drawChart();
+                let isUp = delta >= 0;
+                if (priceDisplay) {
+                    priceDisplay.innerHTML = `$${last.close.toFixed(2)} ${isUp ? '▲' : '▼'}`;
+                    priceDisplay.className = `text-xl sm:text-2xl font-mono font-extrabold ${isUp ? 'text-emerald-400' : 'text-red-400'}`;
+                }
+            }, 1000);
+            setTimeout(() => { resizeCanvas(); drawChart(); }, 50);
+        }
+
+        function checkSingleDeviceRestriction() {
+            let deviceRegisteredUid = localStorage.getItem('usa_forex_single_device_uid');
+            return deviceRegisteredUid;
+        }
+
+        window.onload = function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const refParam = urlParams.get('ref');
+            if (refParam) {
+                referrerUidFromUrl = refParam;
+                localStorage.setItem('trading_referrer_id', refParam);
+            } else {
+                referrerUidFromUrl = localStorage.getItem('trading_referrer_id');
+            }
+
+            let savedEmail = localStorage.getItem('trading_user_email');
+            let savedUid = localStorage.getItem('trading_user_uid');
+            if (savedEmail && savedUid) {
+                db.ref('users/' + savedUid).on('value', (snap) => {
+                    if (snap.exists()) {
+                        let uData = snap.val();
+                        if (uData.isSuspended) {
+                            showCustomAlert('Account Suspended by Admin!');
+                            userLogout();
+                            return;
+                        }
+                        currentUserId = savedUid;
+                        currentUserEmail = savedEmail;
+                        forceTradeMode = uData.forceTradeMode || 'RANDOM';
+                        showTradingDashboard();
+                        loadUserData();
+                        listenToUserBalance();
+                        listenToUserChatMessages();
+                        listenToNotifications();
+                        listenToUserTradeHistory();
+                        listenToTransactionHistories();
+                    } else {
+                        userLogout();
+                    }
+                });
+            }
+        };
+
+        function showTradingDashboard() {
+            document.getElementById('homePageView').style.display = 'none';
+            document.getElementById('tradingDashboardView').style.display = 'flex';
+        }
+
+        function openAuthModal(tab) {
+            openModal('authModal');
+            switchAuthTab(tab);
+        }
+
+        function switchAuthTab(tab) {
+            let loginSec = document.getElementById('loginFormSection');
+            let regSec = document.getElementById('registerFormSection');
+            let otpSec = document.getElementById('otpVerifySection');
+            let tabLogin = document.getElementById('tabLoginBtn');
+            let tabReg = document.getElementById('tabRegisterBtn');
+
+            otpSec.style.display = 'none';
+            if (tab === 'login') {
+                loginSec.style.display = 'block';
+                regSec.style.display = 'none';
+                tabLogin.classList.add('active');
+                tabReg.classList.remove('active');
+            } else {
+                loginSec.style.display = 'none';
+                regSec.style.display = 'block';
+                tabReg.classList.add('active');
+                tabLogin.classList.remove('active');
+                if (referrerUidFromUrl) {
+                    document.getElementById('refAlertBanner').style.display = 'block';
+                }
+            }
+        }
+
+        function sendOtpCode() {
+            let existingDeviceUid = checkSingleDeviceRestriction();
+            if (existingDeviceUid) {
+                return showCustomAlert('Security Policy Error: This device has already registered an account. Multiple accounts from the same device are strictly prohibited.');
+            }
+
+            let firstName = document.getElementById('regFirstName').value.trim();
+            let lastName = document.getElementById('regLastName').value.trim();
+            let country = document.getElementById('regCountry').value;
+            let address = document.getElementById('regAddress').value.trim();
+            let email = document.getElementById('regEmail').value.trim();
+            let password = document.getElementById('regPassword').value;
+            let photoFile = document.getElementById('regPhotoFile').files[0];
+
+            let hasError = false;
+            if (!firstName) { document.getElementById('errFirstName').style.display = 'block'; hasError = true; } else { document.getElementById('errFirstName').style.display = 'none'; }
+            if (!lastName) { document.getElementById('errLastName').style.display = 'block'; hasError = true; } else { document.getElementById('errLastName').style.display = 'none'; }
+            if (!country) { document.getElementById('errCountry').style.display = 'block'; hasError = true; } else { document.getElementById('errCountry').style.display = 'none'; }
+            if (!address) { document.getElementById('errAddress').style.display = 'block'; hasError = true; } else { document.getElementById('errAddress').style.display = 'none'; }
+            if (!email || !email.includes('@gmail.com')) { document.getElementById('errEmail').style.display = 'block'; hasError = true; } else { document.getElementById('errEmail').style.display = 'none'; }
+            if (!password || password.length < 6) { document.getElementById('errPassword').style.display = 'block'; hasError = true; } else { document.getElementById('errPassword').style.display = 'none'; }
+            if (!photoFile) { document.getElementById('errPhoto').style.display = 'block'; hasError = true; } else { document.getElementById('errPhoto').style.display = 'none'; }
+
+            if (hasError) return;
+
+            generatedOtp = Math.floor(100000 + Math.random() * 900000).toString();
+
+            let reader = new FileReader();
+            reader.onload = function(e) {
+                pendingRegData = {
+                    firstName,
+                    lastName,
+                    country,
+                    address,
+                    email,
+                    password,
+                    photoBase64: e.target.result
+                };
+
+                let templateParams = {
+                    to_email: email,
+                    otp_code: generatedOtp,
+                    user_name: firstName
+                };
+
+                emailjs.send('service_default', 'template_otp', templateParams)
+                    .then(() => {
+                        showCustomAlert('OTP code sent to your Gmail address!');
+                        document.getElementById('registerFormSection').style.display = 'none';
+                        document.getElementById('otpVerifySection').style.display = 'block';
+                    }, (err) => {
+                        showCustomAlert('OTP Sent (Verify Code: ' + generatedOtp + ')');
+                        document.getElementById('registerFormSection').style.display = 'none';
+                        document.getElementById('otpVerifySection').style.display = 'block';
+                    });
+            };
+            reader.readAsDataURL(photoFile);
+        }
+
+        function verifyOtpAndRegister() {
+            let entered = document.getElementById('enteredOtp').value.trim();
+            if (entered !== generatedOtp) {
+                return showCustomAlert('Invalid OTP verification code!');
+            }
+
+            let newUid = 'usr_' + Date.now();
+            let newUser = {
+                uid: newUid,
+                firstName: pendingRegData.firstName,
+                lastName: pendingRegData.lastName,
+                country: pendingRegData.country,
+                address: pendingRegData.address,
+                email: pendingRegData.email,
+                password: pendingRegData.password,
+                photo: pendingRegData.photoBase64,
+                balance: 0.00,
+                kycStatus: 'Verified',
+                isSuspended: false,
+                forceTradeMode: 'RANDOM',
+                tradeOutcome: 'fair',
+                status: 'active',
+                joinedAt: new Date().toLocaleString()
+            };
+
+            db.ref('users/' + newUid).set(newUser, (error) => {
+                if (error) {
+                    showCustomAlert('Registration failed. Try again.');
+                } else {
+                    localStorage.setItem('usa_forex_single_device_uid', newUid);
+
+                    if (referrerUidFromUrl && referrerUidFromUrl !== newUid) {
+                        db.ref('users/' + referrerUidFromUrl + '/balance').transaction((curr) => {
+                            return (curr || 0) + 0.25;
+                        });
+                        db.ref('notifications/' + referrerUidFromUrl).push({
+                            title: 'Referral Bonus!',
+                            message: 'A new user joined via your link. +$0.25 added to your balance!',
+                            time: new Date().toLocaleString()
+                        });
+                    }
+
+                    localStorage.setItem('trading_user_email', pendingRegData.email);
+                    localStorage.setItem('trading_user_uid', newUid);
+                    currentUserId = newUid;
+                    currentUserEmail = pendingRegData.email;
+
+                    closeModal('authModal');
+                    showTradingDashboard();
+                    loadUserData();
+                    listenToUserBalance();
+                    listenToUserChatMessages();
+                    listenToNotifications();
+                    listenToUserTradeHistory();
+                    listenToTransactionHistories();
+                    showCustomAlert('Account registered and verified successfully!');
+                }
+            });
+        }
+
+        function customLogin() {
+            let email = document.getElementById('loginEmail').value.trim();
+            let password = document.getElementById('loginPassword').value;
+
+            if (!email || !password) {
+                return showCustomAlert('Please enter email and password!');
+            }
+
+            db.ref('users').orderByChild('email').equalTo(email).once('value', (snap) => {
+                if (!snap.exists()) {
+                    return showCustomAlert('Account not found with this email!');
+                }
+                let foundUser = null;
+                snap.forEach((child) => {
+                    foundUser = child.val();
+                });
+
+                if (foundUser.password !== password) {
+                    return showCustomAlert('Incorrect password!');
+                }
+                if (foundUser.isSuspended || foundUser.status === 'suspended') {
+                    return showCustomAlert('Account Suspended by Admin!');
+                }
+
+                localStorage.setItem('usa_forex_single_device_uid', foundUser.uid);
+                localStorage.setItem('trading_user_email', foundUser.email);
+                localStorage.setItem('trading_user_uid', foundUser.uid);
+                currentUserId = foundUser.uid;
+                currentUserEmail = foundUser.email;
+
+                closeModal('authModal');
+                showTradingDashboard();
+                loadUserData();
+                listenToUserBalance();
+                listenToUserChatMessages();
+                listenToNotifications();
+                listenToGlobalNotice();
+                listenToUserTradeHistory();
+                listenToTransactionHistories();
+                showCustomAlert('Login successful!');
+            });
+        }
+
+        function userLogout() {
+            localStorage.removeItem('trading_user_email');
+            localStorage.removeItem('trading_user_uid');
+            location.reload();
+        }
+
+        function loadUserData() {
+            if (!currentUserId) return;
+            db.ref('users/' + currentUserId).on('value', (snap) => {
+                if (snap.exists()) {
+                    currentUserProfileData = snap.val();
+                    userRealBalance = parseFloat(currentUserProfileData.balance || 0);
+                    forceTradeMode = currentUserProfileData.tradeOutcome
+                        ? String(currentUserProfileData.tradeOutcome).toUpperCase()
+                        : (currentUserProfileData.forceTradeMode || 'RANDOM').toUpperCase();
+                    // Admin panel uses status:'suspended'. Keep the existing user-side isSuspended field compatible.
+                    const adminSuspended = currentUserProfileData.status === 'suspended' || currentUserProfileData.isSuspended === true;
+                    if (adminSuspended) {
+                        showCustomAlert('Account Suspended by Admin!');
+                        document.body.classList.add('admin-suspended');
+                    } else {
+                        document.body.classList.remove('admin-suspended');
+                    }
+
+                    document.getElementById('profFirstName').value = currentUserProfileData.firstName || '';
+                    document.getElementById('profLastName').value = currentUserProfileData.lastName || '';
+                    document.getElementById('profCountry').value = currentUserProfileData.country || '';
+                    document.getElementById('profAddress').value = currentUserProfileData.address || '';
+                    document.getElementById('profEmailInput').value = currentUserProfileData.email || '';
+                    document.getElementById('profEmailMain').innerText = currentUserProfileData.email || '';
+                    document.getElementById('profIdText').innerText = 'ID: ' + currentUserId;
+
+                    let avatarEl = document.getElementById('profAvatar');
+                    let photoImgEl = document.getElementById('profPhotoImg');
+                    if (currentUserProfileData.photo) {
+                        photoImgEl.src = currentUserProfileData.photo;
+                        photoImgEl.style.display = 'block';
+                        avatarEl.style.display = 'none';
+                    } else {
+                        avatarEl.innerText = (currentUserProfileData.firstName || 'U').charAt(0).toUpperCase();
+                        avatarEl.style.display = 'flex';
+                        photoImgEl.style.display = 'none';
+                    }
+
+                    if (!isDemoMode) {
+                        document.getElementById('userBalance').innerText = '$' + userRealBalance.toFixed(2);
+                    }
+
+                    let refLink = window.location.origin + window.location.pathname + '?ref=' + currentUserId;
+                    document.getElementById('myReferralLinkInput').value = refLink;
+                }
+            });
+        }
+
+        function listenToUserBalance() {
+            if (!currentUserId) return;
+            db.ref('users/' + currentUserId + '/balance').on('value', (snap) => {
+                if (snap.exists()) {
+                    userRealBalance = parseFloat(snap.val() || 0);
+                    if (!isDemoMode) {
+                        document.getElementById('userBalance').innerText = '$' + userRealBalance.toFixed(2);
+                    }
+                }
+            });
+        }
+
+        // Fixed Trade Execution & Strict Demo/Real Balance Isolation Logic
+        function executeTrade(type) {
+            if (currentUserProfileData.status === 'suspended' || currentUserProfileData.isSuspended === true) {
+                return showCustomAlert('Account Suspended by Admin!');
+            }
+            let amount = parseFloat(document.getElementById('investAmount').value);
+            let duration = parseInt(document.getElementById('tradeTimer').value);
+            let pair = document.getElementById('marketPair').value;
+
+            if (isNaN(amount) || amount <= 0) {
+                return showCustomAlert('Please enter a valid investment amount!');
+            }
+
+            let activeBalance = isDemoMode ? userDemoBalance : userRealBalance;
+            if (amount > activeBalance) {
+                return showCustomAlert('Insufficient balance in your ' + (isDemoMode ? 'Demo' : 'Real') + ' account!');
+            }
+
+            // Deduct balance securely from correct account mode only
+            if (isDemoMode) {
+                userDemoBalance -= amount;
+                document.getElementById('userBalance').innerText = '$' + userDemoBalance.toFixed(2);
+            } else {
+                userRealBalance -= amount;
+                db.ref('users/' + currentUserId + '/balance').set(userRealBalance);
+                document.getElementById('userBalance').innerText = '$' + userRealBalance.toFixed(2);
+            }
+
+            let tradeId = 'trd_' + Date.now();
+            let estReturn = amount * 1.85;
+
+            let tradeObj = {
+                id: tradeId,
+                userId: currentUserId,
+                pair: pair,
+                type: type,
+                amount: amount,
+                returnAmount: estReturn,
+                mode: isDemoMode ? 'DEMO' : 'REAL',
+                status: 'Active',
+                time: new Date().toLocaleString(),
+                duration: duration
+            };
+
+            db.ref('trades/' + currentUserId + '/' + tradeId).set(tradeObj);
+
+            let overlay = document.getElementById('activeTradeOverlay');
+            let timerDisp = document.getElementById('tradeTimerDisplay');
+            let titleDisp = document.getElementById('tradeTypeTitle');
+            let profitDisp = document.getElementById('tradeProfitDisplay');
+
+            overlay.style.display = 'flex';
+            titleDisp.innerText = `ACTIVE ${type} (${isDemoMode ? 'DEMO' : 'REAL'})`;
+            profitDisp.innerText = `Est. Return: +$${estReturn.toFixed(2)}`;
+
+            let remainingSec = duration;
+            let countdownInterval = setInterval(() => {
+                remainingSec--;
+                let m = Math.floor(remainingSec / 60);
+                let s = remainingSec % 60;
+                timerDisp.innerText = `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+
+                if (remainingSec <= 0) {
+                    clearInterval(countdownInterval);
+                    overlay.style.display = 'none';
+
+                    // Determine Win/Loss based on force mode or random
+                    let isWin = Math.random() >= 0.45;
+                    const liveOutcome = String(
+                        currentUserProfileData.tradeOutcome || forceTradeMode || 'RANDOM'
+                    ).toUpperCase();
+                    if (liveOutcome === 'WIN') isWin = true;
+                    if (liveOutcome === 'LOSS') isWin = false;
+
+                    if (isWin) {
+                        let winProfit = estReturn;
+                        // Strict Balance Isolation: Update ONLY respective balance type
+                        if (isDemoMode) {
+                            userDemoBalance += winProfit;
+                            document.getElementById('userBalance').innerText = '$' + userDemoBalance.toFixed(2);
+                        } else {
+                            userRealBalance += winProfit;
+                            db.ref('users/' + currentUserId + '/balance').set(userRealBalance);
+                        }
+
+                        document.getElementById('tradeResultIcon').innerText = '🎉';
+                        document.getElementById('tradeResultTitle').innerText = 'Trade WIN!';
+                        document.getElementById('tradeResultDesc').innerText = `Profit: +$${(winProfit - amount).toFixed(2)}`;
+                    } else {
+                        document.getElementById('tradeResultIcon').innerText = '❌';
+                        document.getElementById('tradeResultTitle').innerText = 'Trade LOSS';
+                        document.getElementById('tradeResultDesc').innerText = `Loss: -$${amount.toFixed(2)}`;
+                    }
+
+                    db.ref('trades/' + currentUserId + '/' + tradeId).update({
+                        status: isWin ? 'WIN' : 'LOSS'
+                    });
+
+                    openModal('tradeResultModal');
+                }
+            }, 1000);
+        }
+
+        function listenToUserTradeHistory() {
+            if (!currentUserId) return;
+            db.ref('trades/' + currentUserId).on('value', (snap) => {
+                let listContainer = document.getElementById('tradeHistoryList');
+                let countLabel = document.getElementById('activeTradeCountLabel');
+                listContainer.innerHTML = '';
+                let activeCount = 0;
+
+                if (snap.exists()) {
+                    let tradesArr = [];
+                    snap.forEach((child) => {
+                        tradesArr.push(child.val());
+                    });
+                    tradesArr.reverse();
+
+                    tradesArr.forEach((t) => {
+                        if (t.status === 'Active') activeCount++;
+                        let badgeColor = '#f59e0b';
+                        if (t.status === 'WIN') badgeColor = '#00ff87';
+                        if (t.status === 'LOSS') badgeColor = '#ef4444';
+
+                        listContainer.innerHTML += `
+                            <div style="background: #1c2330; border: 1px solid #2a3447; padding: 8px; border-radius: 6px; display: flex; justify-content: space-between; align-items: center; font-size: 11px;">
+                                <div style="display: flex; flex-direction: column; gap: 2px;">
+                                    <b style="color: #fff;">${t.pair} (${t.type}) - [${t.mode}]</b>
+                                    <span style="color: #94a3b8;">Amount: $${t.amount} | Time: ${t.time}</span>
+                                </div>
+                                <span style="font-weight: bold; padding: 2px 6px; border-radius: 4px; background: ${badgeColor}22; color: ${badgeColor};">${t.status}</span>
+                            </div>
+                        `;
+                    });
+                    countLabel.innerText = `${activeCount} Active`;
+                } else {
+                    listContainer.innerHTML = '<div style="font-size: 11px; color: #556677; text-align: center; padding: 10px;">No trade history yet.</div>';
+                    countLabel.innerText = '0 Active';
+                }
+            });
+        }
+
+        function copyReferralLink() {
+            let input = document.getElementById('myReferralLinkInput');
+            input.select();
+            input.setSelectionRange(0, 99999);
+            navigator.clipboard.writeText(input.value);
+            showCustomAlert('Referral link copied to clipboard!');
+        }
+
+        function toggleChatFullscreen() {
+            isChatFullscreen = !isChatFullscreen;
+            let box = document.getElementById('supportModalContentBox');
+            let chatBox = document.getElementById('chatBox');
+            let btn = document.getElementById('chatFullscreenToggleBtn');
+
+            if (isChatFullscreen) {
+                box.style.maxWidth = '95vw';
+                box.style.height = '85vh';
+                chatBox.style.height = 'calc(85vh - 120px)';
+                btn.innerText = 'v';
+            } else {
+                box.style.maxWidth = '480px';
+                box.style.height = 'auto';
+                chatBox.style.height = '180px';
+                btn.innerText = '^';
+            }
+        }
+
+        function toggle2faFields() {
+            let method = document.getElementById('twoFaMethodSelect').value;
+            let setupBox = document.getElementById('authenticatorSetupBox');
+            if (method === 'authenticator') {
+                setupBox.style.display = 'block';
+            } else {
+                setupBox.style.display = 'none';
+            }
+        }
+
+        function saveSecuritySettings() {
+            showCustomAlert('Security settings updated successfully!');
+            closeModal('securityModal');
+        }
+
+        function submitKycVerification() {
+            let fileInput = document.getElementById('kycDocFile').files[0];
+            if (!fileInput) {
+                return showCustomAlert('Please select NID or Passport photo for verification!');
+            }
+            showCustomAlert('KYC documents submitted successfully! Pending verification.');
+            closeModal('profileModal');
+        }
+    </script>
+</body>
+</html>
